@@ -10,7 +10,9 @@ Static project page. Open [index.html](index.html) locally or serve this folder 
 
 Edit `src/page.html`, `style.css`, `site.js` and the data files, not the generated output. Run `node build.mjs` from the repository root and commit the resulting `index.html` and `assets/previews/*.js` with the sources. Run `node build.mjs --check` to verify they agree. No npm packages are required.
 
-The initial HTML includes styles, controls, the video index, scores, the complete first skeleton loop and stills for the other clips. The first loop needs no further requests. Other skeletons load one clip at a time within 400 px of the viewport; stereo atlases load only when the image strip enters view and join at the current frame. The 3D viewer and full MP4s load only on request. Without scripts the page still offers 51 MP4 links and the real-world comparison table.
+The HTML includes styles, controls, the video index, scores, the complete first skeleton loop and stills for all other clips. On opening the page, the gallery requests the first stereo atlas and nearby skeletons. Two low-priority queues warm the remaining HTTP previews, one skeleton and one stereo request at a time. Background skeleton scripts wait for the page load event; the first clips in each synthetic tab get priority after nearby rows. Visible clips can bypass either queue.
+
+Only nearby stereo atlases are decoded; the others stay compressed. Images join the current skeleton frame. Background preloading pauses when previews are paused, a dialog is open or the tab is hidden. Browsers reporting Save-Data or a 2G connection load on demand instead. The 3D viewer and full MP4s load only on request. Without scripts the page still offers 51 MP4 links and the real-world comparison table.
 
 ## How the demonstrations work
 

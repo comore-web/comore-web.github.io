@@ -2,9 +2,10 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   // These large scripts enhance the loaded page; none may delay its controls.
-  function loadScript(src){
+  function loadScript(src,priority='auto'){
     return new Promise((resolve,reject)=>{
       const script=document.createElement('script');
+      script.fetchPriority=priority;
       if(src===FILES.viewer) script.colorAt=colorAt;
       script.src=src;
       script.onload=()=>{resolve(script.frames);script.remove();};
@@ -140,6 +141,8 @@
   let playing=!lessMotion.matches;
   let filter='Real', animation=0, previous=0;
   const visible=new Set(), items=[];
+  const connection=navigator.connection;
+  const conserve=connection?.saveData || /2g/.test(connection?.effectiveType);
   const orderOfBones=[1,2,3,4,14,15,16,17,9,10,11,12,13,5,6,7,8,18,19,20,21];
   function decode(s){
     if(Uint8Array.fromBase64) return Uint8Array.fromBase64(s);
@@ -195,24 +198,44 @@
     const x=item.frame%6*384, y=Math.floor(item.frame/6)*144;
     item.views.forEach((ctx,i)=>ctx.drawImage(item.sprite,x+i*192,y,192,144,0,0,192,144));
   }
+  function loadLoop(item,priority='auto'){
+    const info=PREVIEW.posters[item.video.id];
+    if(item.animated || info.inline) return;
+    if(!item.loop){
+      item.loop=loadScript(info.src,priority).then(encoded=>{
+        setLoop(item,encoded);
+        schedule();
+      }).catch(()=>{item.loop=null;}); // A later visit can retry.
+    }
+    return item.loop;
+  }
   function prepare(item){
     const {video:v,element:el}=item, info=PREVIEW.posters[v.id];
-    if(!item.samples){
+    if(!item.contexts){
       item.contexts=Array.from(el.querySelectorAll('.methods canvas'),c=>c.getContext('2d'));
       item.views=Array.from(el.querySelectorAll('.lens canvas'),c=>c.getContext('2d'));
-      item.frame=info.index;
       if(info.inline) setLoop(item,info.inline);
-      else item.samples=decode(info.still);
+      else if(!item.samples) item.samples=decode(info.still);
       drawPreview(item);
     }
-    if(!observer || item.requested || item.animated) return;
-    item.requested=true;
-    loadScript(info.src).then(encoded=>{
-      setLoop(item,encoded);
-      schedule();
-    }).catch(()=>{item.requested=false;}); // Keep the poster; retry on a later visit.
+    if(observer) loadLoop(item);
   }
-  function loadEyes(item){
+  // Keep prefetched stereo pairs compressed. Only nearby rows decode their atlas.
+  function eyeSource(item){
+    const url=PREVIEW.posters[item.video.id].eyes;
+    if(location.protocol==='file:') return url;
+    if(!item.eyeSource){
+      item.eyeSource=fetch(url,{priority:'low'}).then(response=>{
+        if(!response.ok) throw new Error('Stereo preview unavailable');
+        return response.blob();
+      }).then(blob=>URL.createObjectURL(blob)).catch(()=>{
+        item.eyeSource=null;
+        return url;
+      });
+    }
+    return item.eyeSource;
+  }
+  async function loadEyes(item){
     const {element:el}=item, info=PREVIEW.posters[item.video.id];
     if(info.eyes && !item.loading && !item.sprite){
       const img=new Image();
@@ -223,7 +246,7 @@
       img.onload=async()=>{
         if(img.decode) await img.decode().catch(()=>{}); // onload is enough for older decoders.
         item.loading=false;
-        if(!item.near) return;
+        if(!item.near && !visible.has(item)) return;
         item.sprite=img;
         drawEyes(item);
         el.querySelector('.stereo').dataset.state='ready';
@@ -232,7 +255,9 @@
         item.loading=false;
         el.querySelector('.stereo').dataset.state='offline';
       };
-      img.src=info.eyes;
+      const src=await eyeSource(item);
+      if(item.near || visible.has(item)) img.src=src;
+      else item.loading=false;
     }
   }
   function tick(now){
@@ -246,8 +271,16 @@
     }
     animation=requestAnimationFrame(tick);
   }
+  const previewsActive=()=>playing && !document.hidden && !$('dialog[open]');
   function schedule(){
-    const run=playing && [...visible].some(i=>i.animated) && !document.hidden && !$('dialog[open]');
+    const active=previewsActive();
+    const run=active && [...visible].some(i=>i.animated);
+    if(active && !conserve && observer){
+      warmEyes();
+      // Dynamically inserted scripts can delay the page load event. Only
+      // nearby rows need scripts before then, not the entire gallery.
+      if(document.readyState==='complete') warmLoops();
+    }
     if(run&&!animation) animation=requestAnimationFrame(tick);
     if(!run&&animation){cancelAnimationFrame(animation);animation=0;}
   }
@@ -259,9 +292,10 @@
   }
   pauseButton.onclick=()=>playback(!playing);
   lessMotion.onchange=e=>playback(!e.matches);
+  window.addEventListener('load',schedule,{once:true});
   document.addEventListener('visibilitychange',schedule);
   for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('close',schedule);
-  // Only visible image strips need the larger stereo atlases, not the next row's title.
+  // Visibility controls playback, not when the network starts.
   const observer=window.IntersectionObserver && new IntersectionObserver(entries=>{
     for(const e of entries){
       const item=e.target.closest('article').preview;
@@ -277,13 +311,16 @@
     for(const e of entries){
       const item=e.target.preview;
       item.near=e.isIntersecting;
-      if(item.near) prepare(item);
+      if(item.near){
+        prepare(item);
+        if(item.eyeSource && playing) loadEyes(item);
+      }
       else if(item.sprite){
         item.sprite=null;
         item.element.querySelector('.stereo').dataset.state='loading';
       }
     }
-  },{rootMargin:'400px 0px'});
+  },{rootMargin:conserve?'400px 0px':'400px 0px 700px'});
   const {first}=PREVIEW;
   const order=[...first.map(id=>videos.find(v=>v.id===id)),...videos.filter(v=>!first.includes(v.id))];
   const tiles=document.createDocumentFragment();
@@ -317,7 +354,7 @@
       cell.onclick=()=>choose(v,m===0||m===7?undefined:name);
       row.append(cell);
     });
-    el.preview={element:el,video:v};
+    el.preview={element:el,video:v,frame:PREVIEW.posters[v.id].index};
     items.push(el.preview);
     tiles.append(el);
     if(observer){loader.observe(el);observer.observe(el.querySelector('.strip'));}
@@ -325,6 +362,31 @@
   }
   list.style.setProperty('--poster-height',realClips.length*100+'%');
   list.replaceChildren(tiles);
+  // Background lanes start at page entry. Keep visible requests independent
+  // so scrolling or switching collections never waits behind the warm-up queue.
+  function warmer(queue,load){
+    let busy=false;
+    return async function warm(){
+      if(busy || !queue.length) return;
+      busy=true;
+      try{
+        while(queue.length && previewsActive()){
+          const index=queue.findIndex(item=>item.near && !item.element.hidden);
+          const [item]=queue.splice(Math.max(0,index),1);
+          await load(item);
+        }
+      }finally{busy=false;}
+    };
+  }
+  // After nearby clips, warm the start of both synthetic tabs for a quick switch.
+  const synthetic=Object.keys(groups).filter(key=>key!=='Real')
+    .flatMap(key=>items.filter(item=>item.video.group===key).slice(0,2));
+  const warmLoops=warmer([...synthetic,...items.slice(1).filter(i=>!synthetic.includes(i))],
+    item=>loadLoop(item,'low'));
+  const warmEyes=warmer(items.filter(i=>i.video.seq),async item=>{
+    await eyeSource(item);
+    if(item.near && playing) loadEyes(item);
+  });
   function updateList(key=filter){
     const top=$('.tools').getBoundingClientRect().top;
     const backToStart=top<=1 && $('#explorer').getBoundingClientRect().top<0;
