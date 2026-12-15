@@ -187,8 +187,10 @@ figcaption strong{font-weight:600;color:var(--ink)}
 .lens{display:block;position:relative;overflow:hidden}
 .lens canvas{display:block;width:100%;height:auto;aspect-ratio:4/3}
 .lens span{position:absolute;bottom:.3rem;left:.35rem;color:#fff;background:#0d162bcc;border-radius:4px;font-size:.75rem;line-height:1.5;width:1.2rem;text-align:center;font-weight:600}
-.stereo:not([data-state=ready]):after{content:"PICO stereo";position:absolute;inset:0;background:#eaf0f6;display:grid;place-items:center;color:#516079;font-size:.875rem}
-.stereo[data-state=offline]:after{content:"View in video"}
+.lens{background-size:200% var(--poster-height);background-position:left var(--poster-row)}
+.lens+.lens{background-position:right var(--poster-row)}
+.stereo:not([data-state=ready]) canvas{visibility:hidden}
+.stereo:not([data-state=ready]) .lens:after{content:"Still";position:absolute;bottom:.3rem;right:.35rem;color:white;background:#0d162bcc;border-radius:4px;font-size:.75rem;line-height:1.5;padding:0 4px}
 .stereo:hover:after{box-shadow:inset 0 0 0 2px #799bfa;border-radius:inherit}
 .stereo[data-state=ready]:hover:after{content:"";position:absolute;inset:0}
 footer{border-top:1px solid var(--line);padding:1.6rem 0 2.5rem;justify-content:space-between}

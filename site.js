@@ -267,6 +267,7 @@
   const first=['real_04_07','real_04_05','real_04_12','real_05_15','real_02_01','real_01_01','real_01_03','real_05_12'];
   const order=[...first.map(id=>videos.find(v=>v.id===id)),...videos.filter(v=>!first.includes(v.id))];
   const tiles=document.createDocumentFragment();
+  const realClips=collection('Real');
   for(const v of order){
     const el=document.createElement('article');
     const meta=v.seq?'Real · '+v.seq+' / '+format(v.start):v.group;
@@ -280,6 +281,7 @@
     if(v.seq){
       const stereo=document.createElement('button');
       stereo.type='button';stereo.className='stereo';
+      stereo.style.setProperty('--poster-row',100*realClips.indexOf(v)/(realClips.length-1)+'%');
       stereo.setAttribute('aria-label','Watch '+v.name+' with both headset views');
       stereo.innerHTML=['L','R'].map(side=>'<span class="lens"><canvas width="192" height="144"></canvas><span>'+side+'</span></span>').join('');
       stereo.onclick=()=>choose(v);
@@ -300,6 +302,7 @@
     if(observer){loader.observe(el);observer.observe(el);}
     else {el.preview.near=true;prepare(el.preview);}
   }
+  list.style.setProperty('--poster-height',realClips.length*100+'%');
   list.replaceChildren(tiles);
   function updateList(key=filter){
     const top=$('.tools').getBoundingClientRect().top;

@@ -56,7 +56,8 @@ const embedded = {
   FILES:{loops,poses:versioned('assets/poses.js'),viewer:versioned('motion.js')}
 };
 const slots = {
-  STYLE:read('style.css'),
+  STYLE:read('style.css')+'\n.lens{background-image:url(data:image/webp;base64,'+
+    readFileSync('assets/eyes/posters.webp').toString('base64')+')}',
   DATA:Object.entries(embedded).map(([k,v])=>'const '+k+' = '+JSON.stringify(v).replaceAll('<','\\u003c')+';').join('\n'),
   CLIPS:links.join('\n'),
   REAL_TABLE:'<thead><tr>'+columns.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody>',
