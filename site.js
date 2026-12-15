@@ -20,13 +20,13 @@
     return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   };
   function makeTabs(container, callback, count) {
-    for (const [key,label] of Object.entries(count?{All:"All",...groups}:groups)) {
+    for (const [key,label] of Object.entries(groups)) {
       const button = document.createElement('button');
       button.type='button'; button.textContent=label;
       button.dataset.key=key;
       if (count) {
         const n=document.createElement('span');
-        n.textContent=key==="All"?videos.length:collection(key).length;
+        n.textContent=collection(key).length;
         button.append(n);
       }
       button.onclick=()=>callback(key);
@@ -137,7 +137,7 @@
   const pauseButton=$('#previews-play');
   const lessMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let playing=!lessMotion.matches;
-  let filter='All', animation=0, previous=0;
+  let filter='Real', animation=0, previous=0;
   const visible=new Set(), items=[], parts=new Map();
   const orderOfBones=[1,2,3,4,14,15,16,17,9,10,11,12,13,5,6,7,8,18,19,20,21];
   const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -272,8 +272,9 @@
     const el=document.createElement('article');
     const meta=v.seq?'Real · '+v.seq+' / '+format(v.start):v.group;
     el.dataset.id=v.id;
-    el.innerHTML='<button class="play-row" type="button"><svg aria-hidden="true"><use href="#play"/></svg><strong></strong><small></small></button><div class="strip"><div class="methods"></div></div>';
+    el.innerHTML='<button class="play-row" type="button"><strong></strong><small></small></button><div class="strip"><div class="methods"></div></div>';
     const title=el.querySelector('.play-row');
+    title.setAttribute('aria-haspopup','dialog');
     title.querySelector('strong').textContent=v.name;
     title.querySelector('small').textContent=meta+' · '+format(Math.round(v.duration));
     title.onclick=()=>choose(v);
@@ -312,7 +313,7 @@
     const q=search.value.trim().toLowerCase();
     let found=0;
     for(const {element,video:v} of items){
-      const matches=(key==='All'||key===v.group) &&
+      const matches=key===v.group &&
         (v.name+' '+groups[v.group]+' '+v.seq+' '+format(v.start)).toLowerCase().includes(q);
       element.hidden=!matches;
       if(matches) found++;
@@ -323,7 +324,7 @@
   }
   makeTabs($('#collections'),key=>{search.value=''; updateList(key);},true);
   search.oninput=()=>updateList();
-  $('#clear-search').onclick=()=>{search.value='';updateList('All');search.focus();};
+  $('#clear-search').onclick=()=>{search.value='';updateList();search.focus();};
   updateList();
   playback(playing);
   pauseButton.hidden=true;

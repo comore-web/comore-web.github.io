@@ -94,14 +94,11 @@ output{font-size:.84rem}
 .under select{color:var(--ink)}
 .under a{color:var(--blue);font-weight:550}
 .under a:hover{text-decoration:underline}
-.muted,.notes p{color:var(--muted);font-size:.94rem;line-height:1.7}
-.notes{margin-top:1.5rem;max-width:960px}
+.muted{color:var(--muted);font-size:.94rem;line-height:1.7}
 summary{font-weight:550;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem}
 summary::-webkit-details-marker{display:none}
 summary:after{content:'+';font-size:1.35rem;line-height:1;color:var(--blue)}
 details[open] summary:after{content:'−'}
-.notes summary{justify-content:flex-start;font-size:.95rem}
-.notes p{margin-top:.7rem}
 .method{background:#f3f6fb}
 .steps{display:grid;grid-template-columns:1.32fr 1fr;align-items:center;gap:6%;margin-top:3rem}
 .diagrams{height:clamp(325px,30vw,448px);position:relative;background:#fff;border-radius:14px;overflow:hidden;padding:1.5rem}
@@ -180,9 +177,7 @@ figcaption strong{font-weight:600;color:var(--ink)}
 #clips{display:grid;grid-template-columns:minmax(0,1fr);gap:1.75rem}
 #clips article{min-width:0;scroll-margin-top:8rem}
 .play-row{display:flex;width:100%;align-items:center;gap:.65rem;text-align:left;margin-bottom:.65rem;line-height:1.3}
-.play-row svg{background:#eaf0ff;color:var(--blue);width:27px;height:27px;border-radius:50%;padding:7px}
-.play-row:is(:hover,:focus-visible) svg{background:var(--blue);color:#fff}
-.play-row:hover strong{color:var(--blue)}
+.play-row:is(:hover,:focus-visible) strong{color:var(--blue)}
 #clips strong{font-size:1.08rem;font-weight:610;letter-spacing:-.02em}
 #clips small{color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
 .strip{display:flex;gap:8px}
@@ -306,7 +301,7 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
 @media(max-width:540px){
   #previews-play span{position:absolute;width:1px;height:1px;overflow:hidden}
   #previews-play{background:#edf1f8;border-radius:50%;width:32px;height:32px;justify-content:center}
-  #clips small{flex-basis:100%;padding-left:calc(27px + .45rem)}
+  #clips small{flex-basis:100%}
   .gallery-meta{padding-block:.55rem}
   .gallery-meta,.gallery-meta .legend{gap:.42rem}
   .gallery-meta .ramp i{width:15vw}
@@ -318,7 +313,7 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
   </style>
   <noscript><style>
     .gallery-meta,.search,#show-poses,#play-method,#open-figure{display:none}
-    #clips a{padding:.75rem;border:1px solid var(--line);border-radius:8px;color:var(--blue)}
+    #clips a{display:block;margin-top:.6rem;padding:.75rem;border:1px solid var(--line);border-radius:8px;color:var(--blue)}
     #clips a small{display:block}
   </style></noscript>
 </head>
@@ -372,6 +367,7 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
       </div>
       </div>
       <div id="clips">
+        <details name="motions" open><summary>Real world · 31</summary>
         <a href="videos/real/01_01_High_knee_marching.mp4">High-knee marching <small>Sequence 01 · 0:01</small></a>
         <a href="videos/real/01_02_Goose_step_marching.mp4">Goose-step marching <small>Sequence 01 · 0:15</small></a>
         <a href="videos/real/01_03_Tabletop_manipulation.mp4">Tabletop manipulation <small>Sequence 01 · 0:45</small></a>
@@ -403,6 +399,8 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
         <a href="videos/real/05_14_Regular_dribbling.mp4">Regular dribbling <small>Sequence 05 · 6:18</small></a>
         <a href="videos/real/05_15_Step_back_shooting.mp4">Step-back shooting <small>Sequence 05 · 6:26</small></a>
         <a href="videos/real/05_16_Dribbling.mp4">Dribbling <small>Sequence 05 · 6:33</small></a>
+        </details>
+        <details name="motions"><summary>BEAT2 · 10</summary>
         <a href="videos/BEAT2/a_Zhao_103.mp4">Zhao 103 <small>BEAT2</small></a>
         <a href="videos/BEAT2/b_Zhao_111.mp4">Zhao 111 <small>BEAT2</small></a>
         <a href="videos/BEAT2/c_Wayne_1.mp4">Wayne 1 <small>BEAT2</small></a>
@@ -413,6 +411,8 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
         <a href="videos/BEAT2/h_Carla_65.mp4">Carla 65 <small>BEAT2</small></a>
         <a href="videos/BEAT2/i_Sophie_73.mp4">Sophie 73 <small>BEAT2</small></a>
         <a href="videos/BEAT2/j_Miranda_81.mp4">Miranda 81 <small>BEAT2</small></a>
+        </details>
+        <details name="motions"><summary>AMASS · 10</summary>
         <a href="videos/AMASS/k_Walking.mp4">Walking <small>AMASS</small></a>
         <a href="videos/AMASS/l_Running.mp4">Running <small>AMASS</small></a>
         <a href="videos/AMASS/m_Backward_walking.mp4">Backward walking <small>AMASS</small></a>
@@ -423,14 +423,9 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
         <a href="videos/AMASS/r_Forward_long_jump.mp4">Forward long jump <small>AMASS</small></a>
         <a href="videos/AMASS/s_Kicking.mp4">Kicking <small>AMASS</small></a>
         <a href="videos/AMASS/t_Boxing.mp4">Boxing <small>AMASS</small></a>
+        </details>
       </div>
-      <p id="empty" hidden>No matching motions. <button id="clear-search">Show all motions</button></p>
-      <details class="notes"><summary>About the previews and videos</summary>
-        <p>Each loop shows ground truth (GT), six baselines and CoMoRe at the same times, with one view and scale. Blue means lower 3D joint error, red means 500 mm or more. Bone colors average the errors of their two endpoints. Gray outlines show the reference pose.</p>
-        <p>Choose a method to compare it with GT and CoMoRe in the full clip. The left and right headset views are synchronized, privacy-redacted and shown for context only. They are not model inputs. The photos above the gallery are separate illustrations.</p>
-        <p>Loops show up to four seconds selected by reference motion, not prediction accuracy. Real and synthetic clips use the respective models and predictions reported in the paper.</p>
-        <p>No GT means the reference is missing. Intervals with unavailable predictions have been cut, so timestamps can jump. The tables use the original evaluation frames, not the edited videos.</p>
-      </details>
+      <p id="empty" hidden>No matching motions. <button id="clear-search">Clear search</button></p>
     </section>
     <section class="method" id="method">
       <div class="wrap band">
@@ -565,13 +560,13 @@ const FILES = {"loops":["assets/loops/0.js?v=9f5b75f4abba","assets/loops/1.js?v=
     return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   };
   function makeTabs(container, callback, count) {
-    for (const [key,label] of Object.entries(count?{All:"All",...groups}:groups)) {
+    for (const [key,label] of Object.entries(groups)) {
       const button = document.createElement('button');
       button.type='button'; button.textContent=label;
       button.dataset.key=key;
       if (count) {
         const n=document.createElement('span');
-        n.textContent=key==="All"?videos.length:collection(key).length;
+        n.textContent=collection(key).length;
         button.append(n);
       }
       button.onclick=()=>callback(key);
@@ -682,7 +677,7 @@ const FILES = {"loops":["assets/loops/0.js?v=9f5b75f4abba","assets/loops/1.js?v=
   const pauseButton=$('#previews-play');
   const lessMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let playing=!lessMotion.matches;
-  let filter='All', animation=0, previous=0;
+  let filter='Real', animation=0, previous=0;
   const visible=new Set(), items=[], parts=new Map();
   const orderOfBones=[1,2,3,4,14,15,16,17,9,10,11,12,13,5,6,7,8,18,19,20,21];
   const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -817,8 +812,9 @@ const FILES = {"loops":["assets/loops/0.js?v=9f5b75f4abba","assets/loops/1.js?v=
     const el=document.createElement('article');
     const meta=v.seq?'Real · '+v.seq+' / '+format(v.start):v.group;
     el.dataset.id=v.id;
-    el.innerHTML='<button class="play-row" type="button"><svg aria-hidden="true"><use href="#play"/></svg><strong></strong><small></small></button><div class="strip"><div class="methods"></div></div>';
+    el.innerHTML='<button class="play-row" type="button"><strong></strong><small></small></button><div class="strip"><div class="methods"></div></div>';
     const title=el.querySelector('.play-row');
+    title.setAttribute('aria-haspopup','dialog');
     title.querySelector('strong').textContent=v.name;
     title.querySelector('small').textContent=meta+' · '+format(Math.round(v.duration));
     title.onclick=()=>choose(v);
@@ -857,7 +853,7 @@ const FILES = {"loops":["assets/loops/0.js?v=9f5b75f4abba","assets/loops/1.js?v=
     const q=search.value.trim().toLowerCase();
     let found=0;
     for(const {element,video:v} of items){
-      const matches=(key==='All'||key===v.group) &&
+      const matches=key===v.group &&
         (v.name+' '+groups[v.group]+' '+v.seq+' '+format(v.start)).toLowerCase().includes(q);
       element.hidden=!matches;
       if(matches) found++;
@@ -868,7 +864,7 @@ const FILES = {"loops":["assets/loops/0.js?v=9f5b75f4abba","assets/loops/1.js?v=
   }
   makeTabs($('#collections'),key=>{search.value=''; updateList(key);},true);
   search.oninput=()=>updateList();
-  $('#clear-search').onclick=()=>{search.value='';updateList('All');search.focus();};
+  $('#clear-search').onclick=()=>{search.value='';updateList();search.focus();};
   updateList();
   playback(playing);
   pauseButton.hidden=true;

@@ -13,7 +13,7 @@
   </style>
   <noscript><style>
     .gallery-meta,.search,#show-poses,#play-method,#open-figure{display:none}
-    #clips a{padding:.75rem;border:1px solid var(--line);border-radius:8px;color:var(--blue)}
+    #clips a{display:block;margin-top:.6rem;padding:.75rem;border:1px solid var(--line);border-radius:8px;color:var(--blue)}
     #clips a small{display:block}
   </style></noscript>
 </head>
@@ -69,13 +69,7 @@
       <div id="clips">
 {{CLIPS}}
       </div>
-      <p id="empty" hidden>No matching motions. <button id="clear-search">Show all motions</button></p>
-      <details class="notes"><summary>About the previews and videos</summary>
-        <p>Each loop shows ground truth (GT), six baselines and CoMoRe at the same times, with one view and scale. Blue means lower 3D joint error, red means 500 mm or more. Bone colors average the errors of their two endpoints. Gray outlines show the reference pose.</p>
-        <p>Choose a method to compare it with GT and CoMoRe in the full clip. The left and right headset views are synchronized, privacy-redacted and shown for context only. They are not model inputs. The photos above the gallery are separate illustrations.</p>
-        <p>Loops show up to four seconds selected by reference motion, not prediction accuracy. Real and synthetic clips use the respective models and predictions reported in the paper.</p>
-        <p>No GT means the reference is missing. Intervals with unavailable predictions have been cut, so timestamps can jump. The tables use the original evaluation frames, not the edited videos.</p>
-      </details>
+      <p id="empty" hidden>No matching motions. <button id="clear-search">Clear search</button></p>
     </section>
     <section class="method" id="method">
       <div class="wrap band">

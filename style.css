@@ -83,14 +83,11 @@ output{font-size:.84rem}
 .under select{color:var(--ink)}
 .under a{color:var(--blue);font-weight:550}
 .under a:hover{text-decoration:underline}
-.muted,.notes p{color:var(--muted);font-size:.94rem;line-height:1.7}
-.notes{margin-top:1.5rem;max-width:960px}
+.muted{color:var(--muted);font-size:.94rem;line-height:1.7}
 summary{font-weight:550;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem}
 summary::-webkit-details-marker{display:none}
 summary:after{content:'+';font-size:1.35rem;line-height:1;color:var(--blue)}
 details[open] summary:after{content:'−'}
-.notes summary{justify-content:flex-start;font-size:.95rem}
-.notes p{margin-top:.7rem}
 .method{background:#f3f6fb}
 .steps{display:grid;grid-template-columns:1.32fr 1fr;align-items:center;gap:6%;margin-top:3rem}
 .diagrams{height:clamp(325px,30vw,448px);position:relative;background:#fff;border-radius:14px;overflow:hidden;padding:1.5rem}
@@ -169,9 +166,7 @@ figcaption strong{font-weight:600;color:var(--ink)}
 #clips{display:grid;grid-template-columns:minmax(0,1fr);gap:1.75rem}
 #clips article{min-width:0;scroll-margin-top:8rem}
 .play-row{display:flex;width:100%;align-items:center;gap:.65rem;text-align:left;margin-bottom:.65rem;line-height:1.3}
-.play-row svg{background:#eaf0ff;color:var(--blue);width:27px;height:27px;border-radius:50%;padding:7px}
-.play-row:is(:hover,:focus-visible) svg{background:var(--blue);color:#fff}
-.play-row:hover strong{color:var(--blue)}
+.play-row:is(:hover,:focus-visible) strong{color:var(--blue)}
 #clips strong{font-size:1.08rem;font-weight:610;letter-spacing:-.02em}
 #clips small{color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
 .strip{display:flex;gap:8px}
@@ -295,7 +290,7 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
 @media(max-width:540px){
   #previews-play span{position:absolute;width:1px;height:1px;overflow:hidden}
   #previews-play{background:#edf1f8;border-radius:50%;width:32px;height:32px;justify-content:center}
-  #clips small{flex-basis:100%;padding-left:calc(27px + .45rem)}
+  #clips small{flex-basis:100%}
   .gallery-meta{padding-block:.55rem}
   .gallery-meta,.gallery-meta .legend{gap:.42rem}
   .gallery-meta .ramp i{width:15vw}

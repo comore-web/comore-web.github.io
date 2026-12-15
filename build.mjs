@@ -40,6 +40,12 @@ const links = library.programs.map(clip=>{
 assert.equal(links.length,51);
 assert(existsSync('assets/activities.webp'));
 assert.equal(Object.keys(posters).length,links.length);
+// Keep the three collections navigable even before the animated gallery loads.
+const fallback = [...new Set(library.programs.map(v=>v.group))].map(group=>{
+  const clips=links.filter((_,i)=>library.programs[i].group===group);
+  const label=group==='Real'?'Real world':escape(group);
+  return '        <details name="motions"'+(group==='Real'?' open':'')+'><summary>'+label+' · '+clips.length+'</summary>\n'+clips.join('\n')+'\n        </details>';
+});
 const real = library.scores.Real;
 const columns = ['Method','Seq. 01','Seq. 02','Seq. 04','Seq. 05'];
 const rows = real.map(([name,...values])=>{
@@ -59,7 +65,7 @@ const slots = {
   STYLE:read('style.css')+'\n.lens{background-image:url(data:image/webp;base64,'+
     readFileSync('assets/eyes/posters.webp').toString('base64')+')}',
   DATA:Object.entries(embedded).map(([k,v])=>'const '+k+' = '+JSON.stringify(v).replaceAll('<','\\u003c')+';').join('\n'),
-  CLIPS:links.join('\n'),
+  CLIPS:fallback.join('\n'),
   REAL_TABLE:'<thead><tr>'+columns.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody>',
   APP:read('site.js')
 };
