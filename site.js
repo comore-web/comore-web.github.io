@@ -478,7 +478,6 @@
     if(document.activeElement!==chapters)
       chapters.selectedIndex=chapterData.findLastIndex(([t])=>t<=movie.currentTime+.005);
   };
-  $('#overview-button').onclick=event=>{modal(overview);event.preventDefault();safePlay(movie);};
   $('#play-method').onclick=()=>{modal(overview);movie.currentTime=4;safePlay(movie);};
   overview.onclose=()=>movie.pause();
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());

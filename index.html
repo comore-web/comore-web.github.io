@@ -139,12 +139,11 @@ h1 span{color:var(--blue)}
 .authors{gap:1.6rem;justify-content:center;margin:1.2rem 0 .25rem;font-size:1.2rem;letter-spacing:-.02em;font-weight:500}
 sup{font-size:.63em;vertical-align:super;line-height:0;color:var(--muted)}
 .affiliations{color:var(--muted)}
-nav{gap:1.4rem;justify-content:center;margin-top:1.35rem;font-size:.94rem;font-weight:530}
-nav a:not(.btn):hover,footer a:hover{color:var(--blue)}
-.btn{min-height:42px;gap:.55rem;padding:0 1.12rem;border-radius:24px;background:var(--ink);color:white}
-.btn+.btn{margin-left:-.78rem}
-.btn:hover{background:var(--blue)}
-.btn svg{width:18px;height:18px}
+nav{gap:.65rem;justify-content:center;flex-wrap:wrap;margin-top:1.35rem;font-size:.94rem;font-weight:550}
+footer a:hover{color:var(--blue)}
+.btn{min-height:42px;gap:.5rem;padding:0 1.12rem;border-radius:24px;background:var(--ink);color:white}
+.btn:disabled{cursor:default;background:#ededef;color:#62646b;opacity:1;-webkit-text-fill-color:currentColor}
+.btn svg{width:1.26em;height:1.26em}
 .feature{margin-block:0;text-align:center}
 .demos{display:grid;grid-template-columns:1.78fr 1.78fr 1.195fr 1.107fr 1.58fr;gap:5px;border-radius:9px;overflow:hidden}
 .photo-line{display:contents}
@@ -246,9 +245,8 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
   h1{font-size:clamp(1.35rem,5.7vw,2.05rem);line-height:1.2}
   .authors{font-size:1rem;gap:1rem;margin-top:1rem}
   .affiliations{font-size:.9rem}
-  nav{gap:1rem;font-size:.875rem;margin-top:1rem}
+  nav{gap:.5rem;font-size:.875rem;margin-top:1rem}
   .btn{padding:0 .85rem;min-height:39px}
-  .btn+.btn{margin-left:-.5rem}
   .demos{display:flex;flex-direction:column;gap:3px}
   .photo-line{display:grid;grid-template-columns:1fr 1fr;gap:3px}
   .photo-line+.photo-line{grid-template-columns:245fr 227fr 324fr}
@@ -286,8 +284,8 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
   .diagrams{height:15rem;padding:.6rem}
 }
 @media(max-width:410px){
-  nav{gap:12px}
-  .btn{padding:0 10px;gap:6px}
+  nav{gap:6px}
+  .btn{padding:0 9px;gap:5px}
   .authors{gap:10px;font-size:.9rem}
   .gallery-top h2{font-size:1.28rem}
   #collections button span{margin-left:.2rem}
@@ -322,7 +320,10 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1.5-.87l13 8a1 1 0 0 1 0 1.74l-13 8A1 1 0 0 1 6 20Z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="pause" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" stroke-width="4"/></symbol>
-    <symbol id="document" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M9 12h6m-6 4h5"/></symbol>
+    <!-- Monochrome arXiv and YouTube marks: https://simpleicons.org/ -->
+    <symbol id="arxiv" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></symbol>
+    <symbol id="youtube" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" stroke-width="2"/></symbol>
     <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
     <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
@@ -334,10 +335,10 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
       <h1><span>CoMoRe:</span> Structure‑Preserving Fusion for <br>Sparse‑Sensor Whole‑Body Motion Reconstruction</h1>
       <p class="authors"><span>Junjie Zhang<sup>1</sup></span> <span>Liyun Li<sup>2</sup></span> <span>Xuanyi Li<sup>2</sup></span></p>
       <p class="affiliations"><sup>1</sup> Chongqing University &emsp; <sup>2</sup> EngineAI</p>
-      <nav aria-label="Paper and demonstrations">
-        <a class="btn" href="assets/CoMoRe.pdf" target="_blank" rel="noopener"><svg><use href="#document"/></svg>Paper</a>
-        <a class="btn" id="overview-button" href="videos/00_Overview.mp4"><svg><use href="#play"/></svg>Video</a>
-        <a href="#method">Method</a><a href="#results">Results</a>
+      <nav aria-label="Project resources">
+        <button class="btn" type="button" disabled><svg aria-hidden="true"><use href="#arxiv"/></svg>arXiv</button>
+        <button class="btn" type="button" disabled><svg aria-hidden="true"><use href="#youtube"/></svg>YouTube</button>
+        <button class="btn" type="button" disabled><svg aria-hidden="true"><use href="#code"/></svg>Code</button>
       </nav>
     </header>
     <figure class="wrap feature">
@@ -1018,7 +1019,6 @@ const FILES = {"loops":["assets/loops/0.js?v=9f5b75f4abba","assets/loops/1.js?v=
     if(document.activeElement!==chapters)
       chapters.selectedIndex=chapterData.findLastIndex(([t])=>t<=movie.currentTime+.005);
   };
-  $('#overview-button').onclick=event=>{modal(overview);event.preventDefault();safePlay(movie);};
   $('#play-method').onclick=()=>{modal(overview);movie.currentTime=4;safePlay(movie);};
   overview.onclose=()=>movie.pause();
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());

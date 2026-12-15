@@ -128,12 +128,11 @@ h1 span{color:var(--blue)}
 .authors{gap:1.6rem;justify-content:center;margin:1.2rem 0 .25rem;font-size:1.2rem;letter-spacing:-.02em;font-weight:500}
 sup{font-size:.63em;vertical-align:super;line-height:0;color:var(--muted)}
 .affiliations{color:var(--muted)}
-nav{gap:1.4rem;justify-content:center;margin-top:1.35rem;font-size:.94rem;font-weight:530}
-nav a:not(.btn):hover,footer a:hover{color:var(--blue)}
-.btn{min-height:42px;gap:.55rem;padding:0 1.12rem;border-radius:24px;background:var(--ink);color:white}
-.btn+.btn{margin-left:-.78rem}
-.btn:hover{background:var(--blue)}
-.btn svg{width:18px;height:18px}
+nav{gap:.65rem;justify-content:center;flex-wrap:wrap;margin-top:1.35rem;font-size:.94rem;font-weight:550}
+footer a:hover{color:var(--blue)}
+.btn{min-height:42px;gap:.5rem;padding:0 1.12rem;border-radius:24px;background:var(--ink);color:white}
+.btn:disabled{cursor:default;background:#ededef;color:#62646b;opacity:1;-webkit-text-fill-color:currentColor}
+.btn svg{width:1.26em;height:1.26em}
 .feature{margin-block:0;text-align:center}
 .demos{display:grid;grid-template-columns:1.78fr 1.78fr 1.195fr 1.107fr 1.58fr;gap:5px;border-radius:9px;overflow:hidden}
 .photo-line{display:contents}
@@ -235,9 +234,8 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
   h1{font-size:clamp(1.35rem,5.7vw,2.05rem);line-height:1.2}
   .authors{font-size:1rem;gap:1rem;margin-top:1rem}
   .affiliations{font-size:.9rem}
-  nav{gap:1rem;font-size:.875rem;margin-top:1rem}
+  nav{gap:.5rem;font-size:.875rem;margin-top:1rem}
   .btn{padding:0 .85rem;min-height:39px}
-  .btn+.btn{margin-left:-.5rem}
   .demos{display:flex;flex-direction:column;gap:3px}
   .photo-line{display:grid;grid-template-columns:1fr 1fr;gap:3px}
   .photo-line+.photo-line{grid-template-columns:245fr 227fr 324fr}
@@ -275,8 +273,8 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
   .diagrams{height:15rem;padding:.6rem}
 }
 @media(max-width:410px){
-  nav{gap:12px}
-  .btn{padding:0 10px;gap:6px}
+  nav{gap:6px}
+  .btn{padding:0 9px;gap:5px}
   .authors{gap:10px;font-size:.9rem}
   .gallery-top h2{font-size:1.28rem}
   #collections button span{margin-left:.2rem}
