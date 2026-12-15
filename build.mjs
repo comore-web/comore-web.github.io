@@ -7,23 +7,33 @@ import assert from 'node:assert/strict';
 const read = file => readFileSync(file, 'utf8').trimEnd();
 function data(file, name) {
   const source = read(file);
-  const prefix = 'const '+name+' = ';
+  const prefix = name+' = ';
   assert(source.includes(prefix),file);
   return JSON.parse(source.slice(source.indexOf(prefix)+prefix.length,-1));
 }
 const library = data('assets/library.js','LIBRARY');
-const gallery = data('assets/gallery.js','GALLERY');
+const parents = data('assets/poses.js','MOTION').parents;
+assert.equal(parents.length,22);
+const stride = parents.length * 8 * 4; // Eight poses with x, y, and a little-endian error in tenths of mm.
 const posters = {};
 const versioned = path => path+'?v='+createHash('sha256').update(readFileSync(path)).digest('hex').slice(0,12);
+const loops = Array.from({length:5},(_,i)=>versioned('assets/loops/'+i+'.js'));
+for(const [part,url] of loops.entries()){
+  const frames=data(url.split('?')[0],'document.currentScript.frames');
+  for(const [id,[index,encoded]] of Object.entries(frames)){
+    const bytes=Buffer.from(encoded,'base64');
+    assert.equal(bytes.length%stride,0);
+    assert(index>=0 && index<bytes.length/stride && !posters[id],id);
+    const still=bytes.subarray(index*stride,(index+1)*stride).toString('base64');
+    posters[id]={part,index,still};
+  }
+}
 const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const links = library.programs.map(clip=>{
   assert(existsSync(clip.src),clip.src);
-  const [index,encoded] = gallery.frames[clip.id];
-  const bytes = Buffer.from(encoded,'base64');
-  const stride = gallery.parents.length*4;
-  const poster = bytes.subarray(index*stride, (index+1)*stride);
-  assert.equal(poster.length,stride);
-  posters[clip.id] = poster.toString('base64');
+  const preview=posters[clip.id];
+  assert(preview,clip.id);
+  if(clip.group==='Real') preview.eyes=versioned('assets/eyes/'+clip.id+'.webp');
   const meta = clip.seq ? 'Sequence '+clip.seq+' · '+Math.floor(clip.start/60)+':'+String(Math.floor(clip.start%60)).padStart(2,'0') : clip.group;
   return '        <a href="'+escape(clip.src)+'">'+escape(clip.name)+' <small>'+escape(meta)+'</small></a>';
 });
@@ -42,8 +52,8 @@ const rows = real.map(([name,...values])=>{
 });
 const embedded = {
   LIBRARY:library,
-  PREVIEW:{parents:gallery.parents, posters},
-  FILES:{frames:versioned('assets/gallery.js'),poses:versioned('assets/poses.js'),viewer:versioned('motion.js')}
+  PREVIEW:{parents, posters, stride},
+  FILES:{loops,poses:versioned('assets/poses.js'),viewer:versioned('motion.js')}
 };
 const slots = {
   STYLE:read('style.css'),
