@@ -1,6 +1,16 @@
 (() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
+  // These large scripts enhance the loaded page; none may delay its controls.
+  function loadScript(src){
+    return new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=src;
+      script.onload=resolve;
+      script.onerror=()=>reject(new Error('Unable to load '+src));
+      document.head.append(script);
+    });
+  }
   const groups = {Real: 'Real world', BEAT2: 'BEAT2', AMASS: 'AMASS'};
   const videos = LIBRARY.programs;
   const collection = key => videos.filter(v=>v.group===key);
@@ -105,6 +115,15 @@
   let playing=!lessMotion.matches;
   let filter='All', animation=0, previous=0;
   const visible=new Set(), items=[];
+  let sequences;
+  function prepare(item){
+    const [frame,encoded]=sequences ? sequences[item.video.id] : [0,PREVIEW.posters[item.video.id]];
+    item.samples=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+    item.frame=frame;
+    item.length=item.samples.length/88;
+    item.context=item.element.querySelector('canvas').getContext('2d');
+    item.animated=!!sequences;
+  }
   const colors=[['#394653','#7d8b96','#263642'],['#215bea','#689aff','#194cc7']];
   function drawPreview(item) {
     const {context:ctx, samples, frame}=item;
@@ -122,7 +141,7 @@
       ctx.fillStyle=side?'#255ada11':'#39465310';
       ctx.beginPath();ctx.ellipse(x(0),207,42,4,0,0,Math.PI*2);ctx.fill();
       for(const j of [1,2,3,4,14,15,16,17,9,10,11,12,13,5,6,7,8,18,19,20,21]){
-        const parent=GALLERY.parents[j];
+        const parent=PREVIEW.parents[j];
         const far=(j<5 || j>=14&&j<=17);
         ctx.lineWidth=(j>=9&&j<=12)?6.1:4.8;
         ctx.strokeStyle=far?light:ink;
@@ -143,7 +162,7 @@
     animation=requestAnimationFrame(tick);
   }
   function schedule(){
-    const run=playing && visible.size>0 && !document.hidden && !$('dialog[open]');
+    const run=sequences && playing && visible.size>0 && !document.hidden && !$('dialog[open]');
     if(run&&!animation) animation=requestAnimationFrame(tick);
     if(!run&&animation){cancelAnimationFrame(animation);animation=0;}
   }
@@ -157,17 +176,11 @@
   lessMotion.onchange=e=>playback(!e.matches);
   document.addEventListener('visibilitychange',schedule);
   for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('close',schedule);
-  const observer=new IntersectionObserver(entries=>{
+  const observer=window.IntersectionObserver && new IntersectionObserver(entries=>{
     for(const e of entries){
       const item=e.target.preview;
       if(e.isIntersecting){
-        if(!item.samples){
-          const [frame,encoded]=GALLERY.frames[item.video.id];
-          item.samples=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
-          item.frame=frame;
-          item.length=item.samples.length/88;
-          item.context=item.element.querySelector('canvas').getContext('2d');
-        }
+        if(!item.samples || (sequences && !item.animated)) prepare(item);
         drawPreview(item);
         visible.add(item);
       } else visible.delete(item);
@@ -177,6 +190,7 @@
   // Show a range of actions up front, preserving source order in tables and chapters.
   const first=['real_04_07','real_04_05','real_04_12','real_05_15','real_02_01','real_01_01','real_01_03','real_05_12'];
   const order=[...first.map(id=>videos.find(v=>v.id===id)),...videos.filter(v=>!first.includes(v.id))];
+  const tiles=document.createDocumentFragment();
   for(const v of order){
     const button=document.createElement('button');
     button.type='button'; button.dataset.id=v.id;
@@ -187,9 +201,11 @@
     button.onclick=()=>choose(v);
     button.preview={element:button,video:v};
     items.push(button.preview);
-    list.append(button);
-    observer.observe(button);
+    tiles.append(button);
+    if(observer) observer.observe(button);
+    else { prepare(button.preview); drawPreview(button.preview); }
   }
+  list.replaceChildren(tiles);
   function updateList(key=filter){
     filter=key;
     activate($('#collections'),key);
@@ -209,6 +225,16 @@
   $('#clear-search').onclick=()=>{search.value='';updateList('All');search.focus();};
   updateList();
   playback(playing);
+  pauseButton.hidden=true;
+  if(observer) loadScript(FILES.frames).then(()=>{
+    sequences=GALLERY.frames;
+    for(const item of visible){prepare(item);drawPreview(item);}
+    pauseButton.hidden=false;
+    schedule();
+  }).catch(()=>{
+    // Every tile still shows its real reference-prediction pair and plays the MP4.
+    pauseButton.hidden=true;
+  });
   function choose(v) {
     const previous=current?baseline.value:innerWidth<=720?'':'ProbIP6';
     const names=baselines[v.group];
@@ -261,7 +287,28 @@
   for(const type of ['loadeddata','play','pause','seeked','loadedmetadata']) clip.addEventListener(type,refresh);
   clip.ontimeupdate=sync;
   document.addEventListener('visibilitychange',refresh);
-  $('#show-poses').onclick=()=>modal($('#sequence'));
+  const rotate=$('#show-poses');
+  let viewer;
+  rotate.onclick=async()=>{
+    if(!viewer){
+      rotate.disabled=true;
+      rotate.setAttribute('aria-busy','true');
+      rotate.lastChild.textContent='Loading 3D view…';
+      try{
+        viewer=loadScript(FILES.poses).then(()=>loadScript(FILES.viewer));
+        await viewer;
+        rotate.lastChild.textContent='Rotate a motion sequence';
+      }catch{
+        viewer=null;
+        rotate.lastChild.textContent='3D view unavailable. Retry';
+        return;
+      }finally{
+        rotate.disabled=false;
+        rotate.removeAttribute('aria-busy');
+      }
+    }
+    if(!$('dialog[open]')) modal($('#sequence'));
+  };
 
   function table(key) {
     activate($('#sets'),key);
@@ -329,7 +376,7 @@
     if(document.activeElement!==chapters)
       chapters.selectedIndex=chapterData.findLastIndex(([t])=>t<=movie.currentTime+.005);
   };
-  $('#overview-button').onclick=()=>{modal(overview);safePlay(movie);};
+  $('#overview-button').onclick=event=>{modal(overview);event.preventDefault();safePlay(movie);};
   $('#play-method').onclick=()=>{modal(overview);movie.currentTime=4;safePlay(movie);};
   overview.onclose=()=>movie.pause();
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());

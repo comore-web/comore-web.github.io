@@ -4,7 +4,13 @@
 
 Junjie Zhang · Liyun Li · Xuanyi Li
 
-Static project page. Open [index.html](index.html) locally or serve this folder with a static HTTP server. There is no build step, server-side code or third-party analytics. The site uses relative paths throughout. Keep the capitalization of the media paths unchanged.
+Static project page. Open [index.html](index.html) locally or serve this folder with a static HTTP server. GitHub Pages serves a prebuilt HTML file without server-side code or third-party analytics. The site uses relative paths throughout. Keep the capitalization of the media paths unchanged.
+
+## Updating the page
+
+Edit `src/page.html`, `style.css`, `site.js` and the data files, not the generated root HTML. Run `node build.mjs` from the repository root and commit the resulting `index.html` with the sources. Run `node build.mjs --check` to verify they agree. No npm packages are required.
+
+The initial HTML includes the styles, player, video index, scores and a paired still for every clip. Optional animation data loads independently with a content version; the 3D viewer loads only when requested. With scripting disabled, the page still offers the 51 original MP4 links and the real-world comparison table.
 
 ## How the demonstrations work
 
