@@ -104,7 +104,7 @@
   }
 
   function tick(t) {
-    if (!running || !visible || document.hidden || document.querySelector('dialog[open]')) {
+    if (!running || !visible || document.hidden || !canvas.closest('dialog').open) {
       raf = 0; return;
     }
     const dt = 1000/(MOTION.fps*.68);
