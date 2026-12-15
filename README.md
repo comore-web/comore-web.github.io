@@ -8,15 +8,16 @@ Static project page. Open [index.html](index.html) locally or serve this folder 
 
 ## Updating the page
 
-Edit `src/page.html`, `style.css`, `site.js` and the data files, not the generated root HTML. Run `node build.mjs` from the repository root and commit the resulting `index.html` with the sources. Run `node build.mjs --check` to verify they agree. No npm packages are required.
+Edit `src/page.html`, `style.css`, `site.js` and the data files, not the generated output. Run `node build.mjs` from the repository root and commit the resulting `index.html` and `assets/previews/*.js` with the sources. Run `node build.mjs --check` to verify they agree. No npm packages are required.
 
-The initial HTML includes styles, controls, the video index, scores and eight skeleton stills for every clip. Versioned animation data and stereo views are loaded near the viewport; the 3D viewer loads only on request. Without scripts the page still offers 51 MP4 links and the real-world comparison table.
+The initial HTML includes styles, controls, the video index, scores, the complete first skeleton loop and stills for the other clips. The first loop needs no further requests. Other skeletons load one clip at a time within 400 px of the viewport; stereo atlases load only when the image strip enters view and join at the current frame. The 3D viewer and full MP4s load only on request. Without scripts the page still offers 51 MP4 links and the real-world comparison table.
 
 ## How the demonstrations work
 
 - The five photo panels are time composites, not synchronized third-person footage.
 - Each gallery row shows the reference, six dataset-specific baselines and CoMoRe with the same camera, scale and times. The existing preview intervals cover up to four continuous seconds selected by reference endpoint motion, not prediction accuracy. Only visible rows animate. Select a baseline to view its full-length comparison.
 - `assets/loops/*.js` contains the projected 15 Hz loops, grouped by section. Each clip stores a poster index and base64 bytes ordered by frame, method (same as video), joint. Each joint has unsigned x/y on a 192 × 240 display and a little-endian 16-bit world-space error in tenths of a millimeter. The older paired gallery data is not used.
+- The builder splits those source bundles into individual previews. For each byte it stores the difference from the previous frame modulo 256 (the first frame is unchanged), then groups x, y, low error and high error bytes into four planes before base64 encoding. This improves gzip compression without dropping frames or changing poses. `setLoop` in `site.js` reverses the transform.
 - Colors use the same 0–500 mm scale as the videos. Bones use the mean of both endpoints before clipping. Reference poses and ghosts are gray. The 3D strips also show error, not time; positions are pelvis-centered horizontally and spaced for readability. Errors come from the original 3D comparison before projection and centering.
 - The real clips in `assets/eyes/` repack the two redacted 448 × 336 crops from the released MP4s as 192 × 144 per eye, in six pairs per sprite row. The 15 Hz indices account for the original edits. Each pair follows the same preview clock as all skeletons. While downloading, one stereo pair per clip is labeled "Still" (embedded `posters.webp`, one row per real clip in library order). No raw camera or sensor files are served.
 - The library contains an overview, 31 edited real-world clips, 10 BEAT2 gesture clips and 10 AMASS motion clips. `assets/library.js` indexes the clips and overview chapters and contains the values from the corresponding comparison tables of the paper.

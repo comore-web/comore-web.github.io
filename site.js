@@ -8,7 +8,7 @@
       if(src===FILES.viewer) script.colorAt=colorAt;
       script.src=src;
       script.onload=()=>{resolve(script.frames);script.remove();};
-      script.onerror=()=>reject(new Error('Unable to load '+src));
+      script.onerror=()=>{script.remove();reject(new Error('Unable to load '+src));};
       document.head.append(script);
     });
   }
@@ -133,15 +133,34 @@
     $('#focus-btn').setAttribute('aria-pressed',String(!full));
     refresh();
   }
-  // Poster data is in the page. Fetch loops by section and stereo pairs by clip.
+  // Stills and the leading loop travel with the page. Other loops load per clip.
   const comparison=$('#comparison');
   const pauseButton=$('#previews-play');
   const lessMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let playing=!lessMotion.matches;
   let filter='Real', animation=0, previous=0;
-  const visible=new Set(), items=[], parts=new Map();
+  const visible=new Set(), items=[];
   const orderOfBones=[1,2,3,4,14,15,16,17,9,10,11,12,13,5,6,7,8,18,19,20,21];
-  const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  function decode(s){
+    if(Uint8Array.fromBase64) return Uint8Array.fromBase64(s);
+    const str=atob(s), bytes=new Uint8Array(str.length);
+    for(let i=0;i<str.length;i++) bytes[i]=str.charCodeAt(i);
+    return bytes;
+  }
+  function setLoop(item,encoded){
+    const packed=decode(encoded), {stride}=PREVIEW;
+    const plane=packed.length/4, length=packed.length/stride;
+    if(!Number.isInteger(length) || item.frame>=length) throw new Error('Invalid preview length');
+    // Reverse build.mjs packing, including unsigned byte wraparound.
+    const samples=new Uint8Array(packed.length);
+    for(let i=0;i<samples.length;i++){
+      samples[i]=packed[(i%4)*plane+(i>>2)]+(i<stride?0:samples[i-stride]);
+    }
+    item.samples=samples;
+    item.length=length;
+    item.animated=true;
+    pauseButton.hidden=false;
+  }
   function drawPose(ctx,bytes,start,method){
     ctx.setTransform(1.5,0,0,1.5,0,0);
     ctx.clearRect(0,0,192,240);
@@ -169,31 +188,44 @@
   function drawPreview(item) {
     const start=item.animated?item.frame*PREVIEW.stride:0;
     item.contexts.forEach((ctx,m)=>drawPose(ctx,item.samples,start,m));
-    if(item.sprite){
-      // Atlas cells contain the two eyes from one redacted frame, not separate video clocks.
-      const x=item.frame%6*384, y=Math.floor(item.frame/6)*144;
-      item.views.forEach((ctx,i)=>ctx.drawImage(item.sprite,x+i*192,y,192,144,0,0,192,144));
-    }
+    if(item.sprite) drawEyes(item);
+  }
+  function drawEyes(item){
+    // Atlas cells contain the two eyes from one redacted frame, not separate video clocks.
+    const x=item.frame%6*384, y=Math.floor(item.frame/6)*144;
+    item.views.forEach((ctx,i)=>ctx.drawImage(item.sprite,x+i*192,y,192,144,0,0,192,144));
   }
   function prepare(item){
     const {video:v,element:el}=item, info=PREVIEW.posters[v.id];
     if(!item.samples){
       item.contexts=Array.from(el.querySelectorAll('.methods canvas'),c=>c.getContext('2d'));
       item.views=Array.from(el.querySelectorAll('.lens canvas'),c=>c.getContext('2d'));
-      item.samples=decode(info.still);
       item.frame=info.index;
+      if(info.inline) setLoop(item,info.inline);
+      else item.samples=decode(info.still);
       drawPreview(item);
     }
+    if(!observer || item.requested || item.animated) return;
+    item.requested=true;
+    loadScript(info.src).then(encoded=>{
+      setLoop(item,encoded);
+      schedule();
+    }).catch(()=>{item.requested=false;}); // Keep the poster; retry on a later visit.
+  }
+  function loadEyes(item){
+    const {element:el}=item, info=PREVIEW.posters[item.video.id];
     if(info.eyes && !item.loading && !item.sprite){
       const img=new Image();
       img.decoding='async';
+      img.fetchPriority='low';
       item.loading=true;
       el.querySelector('.stereo').dataset.state='loading';
-      img.onload=()=>{
+      img.onload=async()=>{
+        if(img.decode) await img.decode().catch(()=>{}); // onload is enough for older decoders.
         item.loading=false;
         if(!item.near) return;
         item.sprite=img;
-        drawPreview(item);
+        drawEyes(item);
         el.querySelector('.stereo').dataset.state='ready';
       };
       img.onerror=()=>{
@@ -202,19 +234,6 @@
       };
       img.src=info.eyes;
     }
-    if(!observer || item.requested) return;
-    item.requested=true;
-    if(!parts.has(info.part)) parts.set(info.part,loadScript(FILES.loops[info.part]));
-    parts.get(info.part).then(data=>{
-      const [index,encoded]=data[v.id];
-      const samples=decode(encoded);
-      if(index!==info.index || samples.length%PREVIEW.stride || index*PREVIEW.stride>=samples.length) return;
-      item.samples=samples;
-      item.length=samples.length/PREVIEW.stride;
-      item.animated=true;
-      pauseButton.hidden=false;
-      schedule();
-    }).catch(()=>{}); // A failed optional download leaves working posters and MP4 links.
   }
   function tick(now){
     if (now-previous>=1000/15){
@@ -242,12 +261,13 @@
   lessMotion.onchange=e=>playback(!e.matches);
   document.addEventListener('visibilitychange',schedule);
   for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('close',schedule);
+  // Only visible image strips need the larger stereo atlases, not the next row's title.
   const observer=window.IntersectionObserver && new IntersectionObserver(entries=>{
     for(const e of entries){
-      const item=e.target.preview;
+      const item=e.target.closest('article').preview;
       if(e.isIntersecting){
-        if(!item.samples) prepare(item);
-        drawPreview(item);
+        prepare(item);
+        loadEyes(item);
         visible.add(item);
       } else visible.delete(item);
     }
@@ -264,8 +284,7 @@
       }
     }
   },{rootMargin:'400px 0px'});
-  // Show a range of actions up front, preserving source order in tables and chapters.
-  const first=['real_04_07','real_04_05','real_04_12','real_05_15','real_02_01','real_01_01','real_01_03','real_05_12'];
+  const {first}=PREVIEW;
   const order=[...first.map(id=>videos.find(v=>v.id===id)),...videos.filter(v=>!first.includes(v.id))];
   const tiles=document.createDocumentFragment();
   const realClips=collection('Real');
@@ -301,7 +320,7 @@
     el.preview={element:el,video:v};
     items.push(el.preview);
     tiles.append(el);
-    if(observer){loader.observe(el);observer.observe(el);}
+    if(observer){loader.observe(el);observer.observe(el.querySelector('.strip'));}
     else {el.preview.near=true;prepare(el.preview);}
   }
   list.style.setProperty('--poster-height',realClips.length*100+'%');

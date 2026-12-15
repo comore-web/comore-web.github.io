@@ -1,10 +1,15 @@
 // GitHub Pages serves the checked-in output. No external packages or runtime fetch
 // are needed for page layout, video links, preview stills, or the results tables.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
 const read = file => readFileSync(file, 'utf8').trimEnd();
+const checking=process.argv.includes('--check');
+function output(file,content) {
+  if(checking) assert.equal(readFileSync(file,'utf8'),content,'Run node build.mjs: '+file);
+  else writeFileSync(file,content);
+}
 function data(file, name) {
   const source = read(file);
   const prefix = name+' = ';
@@ -17,15 +22,36 @@ assert.equal(parents.length,22);
 const stride = parents.length * 8 * 4; // Eight poses with x, y, and a little-endian error in tenths of mm.
 const posters = {};
 const versioned = path => path+'?v='+createHash('sha256').update(readFileSync(path)).digest('hex').slice(0,12);
-const loops = Array.from({length:5},(_,i)=>versioned('assets/loops/'+i+'.js'));
-for(const [part,url] of loops.entries()){
-  const frames=data(url.split('?')[0],'document.currentScript.frames');
+// Gallery display order only; keep the source order for chapters, stereo posters and tables.
+const first=['real_04_07','real_04_05','real_04_12','real_05_15','real_02_01','real_01_01','real_01_03','real_05_12'];
+// Store byte differences from the same joint in the previous frame. Keeping
+// x, y and the two error bytes in separate planes makes HTTP gzip more effective.
+function pack(bytes) {
+  const packed=Buffer.alloc(bytes.length);
+  const plane=bytes.length/4;
+  for(let i=0;i<bytes.length;i++){
+    packed[(i%4)*plane+(i>>2)]=bytes[i]-(i<stride?0:bytes[i-stride]);
+  }
+  return packed.toString('base64');
+}
+if(!checking) mkdirSync('assets/previews',{recursive:true});
+for(let part=0;part<5;part++){
+  const frames=data('assets/loops/'+part+'.js','document.currentScript.frames');
   for(const [id,[index,encoded]] of Object.entries(frames)){
+    assert(/^[a-z0-9_]+$/.test(id));
     const bytes=Buffer.from(encoded,'base64');
     assert.equal(bytes.length%stride,0);
     assert(index>=0 && index<bytes.length/stride && !posters[id],id);
-    const still=bytes.subarray(index*stride,(index+1)*stride).toString('base64');
-    posters[id]={part,index,still};
+    const packed=pack(bytes);
+    if(id===first[0]){
+      // The first clip can move even if the connection stalls after the HTML.
+      posters[id]={index,inline:packed};
+    }else{
+      const file='assets/previews/'+id+'.js';
+      output(file,'document.currentScript.frames = "'+packed+'";\n');
+      const still=bytes.subarray(index*stride,(index+1)*stride).toString('base64');
+      posters[id]={index,still,src:versioned(file)};
+    }
   }
 }
 const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -40,6 +66,7 @@ const links = library.programs.map(clip=>{
 assert.equal(links.length,51);
 assert(existsSync('assets/activities.webp'));
 assert.equal(Object.keys(posters).length,links.length);
+assert(first.every(id=>posters[id]));
 // Keep the three collections navigable even before the animated gallery loads.
 const fallback = [...new Set(library.programs.map(v=>v.group))].map(group=>{
   const clips=links.filter((_,i)=>library.programs[i].group===group);
@@ -58,8 +85,8 @@ const rows = real.map(([name,...values])=>{
 });
 const embedded = {
   LIBRARY:library,
-  PREVIEW:{parents, posters, stride},
-  FILES:{loops,poses:versioned('assets/poses.js'),viewer:versioned('motion.js')}
+  PREVIEW:{parents, posters, stride, first},
+  FILES:{poses:versioned('assets/poses.js'),viewer:versioned('motion.js')}
 };
 const slots = {
   STYLE:read('style.css')+'\n.lens{background-image:url(data:image/webp;base64,'+
@@ -72,5 +99,4 @@ const slots = {
 const html=read('src/page.html').replace(/\{\{([A-Z_]+)\}\}/g,(_,key)=>{
   assert(slots[key],key); return slots[key];
 })+'\n';
-if (process.argv.includes('--check')) assert(readFileSync('index.html','utf8')===html,'Run node build.mjs');
-else writeFileSync('index.html',html);
+output('index.html',html);
