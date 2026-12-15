@@ -43,6 +43,8 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;background:var(--aqua
 .tabs button:hover{color:var(--blue);background:#ffffff7a}
 .tabs button span{font-size:.8rem;margin-left:.45rem;font-weight:450;opacity:.82}
 .tabs button[aria-pressed=true]{color:white;background:var(--ink)}
+:is(#collections,#sets) button{display:flex;align-items:center;justify-content:center}
+:is(#collections,#sets) svg{width:1.38em;height:1.38em;margin-right:.42em}
 .watch{min-width:0}
 .watch-head{height:46px;gap:10px;margin-bottom:14px}
 h3{font-weight:600;letter-spacing:-.04em;font-size:clamp(1.18rem,2.2vw,1.8rem)}
@@ -278,6 +280,9 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
   .authors{gap:10px;font-size:.9rem}
   .gallery-top h2{font-size:1.28rem}
   #collections button span{margin-left:.2rem}
+  #sets{width:100%;font-size:.89rem}
+  #sets button{flex:1 0 auto;padding-inline:0}
+  :is(#collections,#sets) svg{width:1.28em;height:1.28em;margin-right:.28em}
   .gallery-top{gap:.68rem}
   #clips small{font-size:.78rem}
   .watch .under{font-size:.81rem}
@@ -294,5 +299,10 @@ footer a:first-child{font-size:1.18rem;font-weight:680;color:var(--blue)}
   .gallery-meta .ramp i{width:15vw}
 }
 @media(max-width:360px){.gallery-meta .legend,.gallery-meta .ramp{font-size:.77rem}}
+@media(max-width:340px){
+  #collections button{font-size:.875rem;letter-spacing:-.025em}
+  #collections button span{font-size:.75rem}
+  #collections svg{width:1.18em;height:1.18em}
+}
 @media(max-height:440px){.tools{position:relative}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

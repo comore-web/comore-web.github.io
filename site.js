@@ -23,6 +23,7 @@
     for (const [key,label] of Object.entries(groups)) {
       const button = document.createElement('button');
       button.type='button'; button.textContent=label;
+      button.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true"><use href="#collection-${key}"/></svg>`);
       button.dataset.key=key;
       if (count) {
         const n=document.createElement('span');
