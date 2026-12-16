@@ -6,7 +6,6 @@
     return new Promise((resolve,reject)=>{
       const script=document.createElement('script');
       script.fetchPriority=priority;
-      if(src===FILES.viewer) script.colorAt=colorAt;
       script.src=src;
       script.onload=()=>{resolve(script.frames);script.remove();};
       script.onerror=()=>{script.remove();reject(new Error('Unable to load '+src));};
@@ -20,17 +19,15 @@
     const s=Math.max(0,Math.floor(value || 0));
     return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   };
-  function makeTabs(container, callback, count) {
+  function makeTabs(container, callback) {
     for (const [key,label] of Object.entries(groups)) {
       const button = document.createElement('button');
       button.type='button'; button.textContent=label;
       button.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true"><use href="#collection-${key}"/></svg>`);
       button.dataset.key=key;
-      if (count) {
-        const n=document.createElement('span');
-        n.textContent=collection(key).length;
-        button.append(n);
-      }
+      const n=document.createElement('span');
+      n.textContent=collection(key).length;
+      button.append(n);
       button.onclick=()=>callback(key);
       container.append(button);
     }
@@ -58,7 +55,6 @@
   const baseline=$('#baseline'), search=$('#search'), list=$('#clips');
   const time=$('#clip-time'), speed=$('#speed');
   const control=$('#clip-play');
-  const overview=$('#overview'), movie=$('#overview video'), chapters=$('#chapters');
   let current=null, full=false, frameRequest=0;
 
   // Native 1920 x 1080 layouts. Draw from one decoded frame, never independent clocks.
@@ -447,7 +443,7 @@
     $('#empty').hidden=found>0;
     if(backToStart) $('#explorer').scrollIntoView({behavior:'instant',block:'start'});
   }
-  makeTabs($('#collections'),key=>{search.value=''; updateList(key);},true);
+  makeTabs($('#collections'),key=>{search.value=''; updateList(key);});
   search.oninput=()=>updateList();
   $('#clear-search').onclick=()=>{search.value='';updateList();search.focus();};
   updateList();
@@ -459,7 +455,9 @@
     baseline.replaceChildren(new Option("None",""),...names.map(name=>new Option(name,name)));
     baseline.value=!previous||names.includes(previous)?previous:'ProbIP6';
     resizeComparison();
-    modal(comparison);
+    clip.pause();
+    comparison.showModal();
+    schedule();
     grid(false);
     $('#clip-name').textContent=v.name;
     $('#clip-note').textContent = v.seq ?
@@ -513,97 +511,6 @@
   for(const type of ['loadeddata','play','pause','seeked','loadedmetadata']) clip.addEventListener(type,refresh);
   clip.ontimeupdate=sync;
   document.addEventListener('visibilitychange',refresh);
-  const rotate=$('#show-poses');
-  let viewer;
-  rotate.onclick=async()=>{
-    if(!viewer){
-      rotate.disabled=true;
-      rotate.setAttribute('aria-busy','true');
-      rotate.lastChild.textContent='Loading 3D view…';
-      try{
-        viewer=loadScript(FILES.poses).then(()=>loadScript(FILES.viewer));
-        await viewer;
-        rotate.lastChild.textContent='Rotate a motion sequence';
-      }catch{
-        viewer=null;
-        rotate.lastChild.textContent='3D view unavailable. Retry';
-        return;
-      }finally{
-        rotate.disabled=false;
-        rotate.removeAttribute('aria-busy');
-      }
-    }
-    if(!$('dialog[open]')) modal($('#sequence'));
-  };
-
-  function table(key) {
-    activate($('#sets'),key);
-    const intro={
-      Real:'CoMoRe has the lowest world-frame joint error on each of four real recordings from two participants.',
-      BEAT2:'On ten gesture clips with virtual sensors, CoMoRe has the lowest error on eight. DynaIP leads on Zhao 111 and ProbIP6 on Sophie 73.',
-      AMASS:'CoMoRe places in the top three on all ten motions. It leads on backward walking, crouch walking, the forward long jump and boxing.'
-    };
-    $('#result-intro').textContent=intro[key];
-    $('#result-note').textContent=key==='Real'?
-      'Methods were fine-tuned on real data. EgoAllo uses only head tracking. Sequences 01 and 02 use a 30 Hz evaluation grid, and 04 and 05 use 120 Hz. The comparison uses common valid frames without root alignment.':
-      'Virtual observations include an ideal head pose. The baselines use official pretrained weights. Results refer to the synthetic comparison in the paper, not an independent real-world test.';
-    const columns=key==='Real'?['Seq. 01','Seq. 02','Seq. 04','Seq. 05']:collection(key).map(v=>v.name);
-    const rows=LIBRARY.scores[key];
-    const scores=$('#scores');
-    scores.replaceChildren();
-    scores.setAttribute('aria-label',groups[key]+' world-frame MPJPE in millimeters');
-    const header=scores.createTHead().insertRow();
-    function th(row,scope,name){
-      const t=document.createElement('th'); t.scope=scope; t.textContent=name;row.append(t);
-    }
-    ['Method',...columns].forEach(label=>th(header,'col',label));
-    const body=scores.createTBody();
-    for(const [name,...values] of rows){
-      const tr=body.insertRow();th(tr,'row',name);
-      values.forEach((value,j)=>{
-        const cell=tr.insertCell();cell.textContent=value;
-        if(+value===Math.min(...rows.map(x=>+x[j+1]))) {
-          cell.className='best';cell.setAttribute('aria-label',value+', lowest');
-        }
-      });
-    }
-    scores.parentElement.scrollLeft=0;
-  }
-  makeTabs($('#sets'),table,false);table('Real');
-
-  const stages=[...document.querySelectorAll('.stages details')];
-  stages.forEach((item,index)=>{
-    item.addEventListener('toggle',()=>{
-      if(!item.open) return;
-      stages.forEach(other=>{if(other!==item)other.open=false;});
-      $('#equipment').hidden=index!==0;
-      $('#pipeline').hidden=index===0;
-    });
-    item.querySelector('summary').onclick=event=>{if(item.open)event.preventDefault();};
-  });
-  function modal(dialog) {
-    clip.pause();
-    dialog.showModal();
-    schedule();
-  }
-  $('#open-figure').onclick=()=>{
-    const img=$('.diagrams img:not([hidden])');
-    const enlarged=$('#figure img'); enlarged.src=img.src; enlarged.alt=img.alt;
-    modal($('#figure'));
-  };
-  const chapterData=[
-    [0,'Introduction'],[4,'Wearable setup & animated pipeline'],[11,'Real recordings'],
-    [435.9666667,'BEAT2'],[490.9666667,'AMASS'],
-    ...videos.map(v=>[v.chapter,(v.seq?'Sequence '+v.seq:v.group)+' · '+v.name])
-  ].sort((a,b)=>a[0]-b[0]);
-  for(const [t,label] of chapterData) chapters.add(new Option(format(t)+'   '+label,t));
-  chapters.onchange=()=>{movie.currentTime=Number(chapters.value); safePlay(movie);};
-  movie.ontimeupdate=()=>{
-    if(document.activeElement!==chapters)
-      chapters.selectedIndex=chapterData.findLastIndex(([t])=>t<=movie.currentTime+.005);
-  };
-  $('#play-method').onclick=()=>{modal(overview);movie.currentTime=4;safePlay(movie);};
-  overview.onclose=()=>movie.pause();
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
   for(const d of document.querySelectorAll('dialog')) {
     d.onclick=e=>{

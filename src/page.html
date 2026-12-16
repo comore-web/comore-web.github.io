@@ -12,7 +12,7 @@
 {{STYLE}}
   </style>
   <noscript><style>
-    .gallery-meta,.search,#show-poses,#play-method,#open-figure{display:none}
+    .gallery-meta,.search{display:none}
   </style></noscript>
 </head>
 <body>
@@ -27,7 +27,6 @@
     <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
     <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-    <symbol id="orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-26 12 12)"/><circle cx="12" cy="12" r="2"/><circle cx="7" cy="4" r="1"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
     <symbol id="collection-Real" viewBox="0 0 24 24">
       <path d="M10 6V3.8q0-1 1-1h2q1 0 1 1V6M2 12H1m21 0h1"/>
@@ -87,45 +86,6 @@
       </div>
       <p id="empty" hidden>No matching motions. <button id="clear-search">Clear search</button></p>
     </section>
-    <section class="method" id="method">
-      <div class="wrap band">
-        <p class="eyebrow">Method</p>
-        <h2>From five IMUs to 22 joints</h2>
-        <div class="steps">
-          <div class="diagrams">
-            <img id="equipment" loading="lazy" src="assets/wearable_setup.png" alt="Headset and sensor placements on the waist, both wrists and both ankles">
-            <img id="pipeline" loading="lazy" src="assets/pipeline_6.png" alt="Motion TCN and conditioned diffusion provide two inputs to a segment weighting network and a hybrid skeletal decoder" hidden>
-            <button id="open-figure" class="plain" aria-label="Enlarge diagram"><svg><use href="#icon-expand"/></svg></button>
-          </div>
-          <div class="stages">
-            <details open><summary>Wearable inputs</summary>
-              <p>Five inertial sensors track motion at the waist, wrists and ankles. A headset supplies head position and orientation. The five IMUs cost about US$89 in total, excluding the headset and calibration equipment.</p></details>
-            <details><summary>Two motion estimates</summary>
-              <p>A temporal convolutional network predicts a pose directly. A separate diffusion model refines a noisy motion sequence over 30 steps. Both work offline and predict the same skeleton.</p></details>
-            <details><summary>Segment-wise fusion</summary>
-              <p>In the head coordinate frame, the model compares where the two estimates put each joint and how it moves. A weight network predicts 17 body weights and a separate weight for head position at each time step.</p></details>
-            <details><summary>Structure-preserving decoding</summary>
-              <p>For a single outgoing bone, CoMoRe blends directions. At a branching joint, it blends one shared rotation for all outgoing bones. This keeps bone lengths and branch angles fixed as the motion changes.</p></details>
-            <button id="show-poses" class="row"><svg><use href="#orbit"/></svg>Rotate a motion sequence</button>
-            <button id="play-method" class="row"><svg><use href="#play"/></svg>Watch the animated pipeline</button>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section id="results" class="wrap band">
-      <div class="section-top">
-        <div>
-          <p class="eyebrow">Evaluation</p>
-          <h2>Reconstruction error</h2>
-        </div>
-        <div id="sets" class="tabs" role="group" aria-label="Choose a results table"></div>
-      </div>
-      <p id="result-intro">World-frame joint errors on four real recordings from two participants.</p>
-      <div class="table-scroller" tabindex="0" role="region" aria-label="Scrollable results table"><table id="scores" aria-label="Real world MPJPE in millimeters">{{REAL_TABLE}}</table></div>
-      <div class="metric"><span>World-frame MPJPE (mm) · Lower is better</span><span><i></i> Lowest error in column</span></div>
-      <p class="muted" id="result-note"></p>
-    </section>
-    <footer class="wrap"><a href="#home">CoMoRe</a><a href="assets/CoMoRe.pdf" target="_blank" rel="noopener">Paper &amp; supplement</a></footer>
   </main>
   <dialog id="comparison" aria-labelledby="clip-name">
     <div class="watch">
@@ -170,29 +130,6 @@
     </div>
     <p class="muted" id="clip-note"></p>
     </div>
-  </dialog>
-  <dialog id="sequence" aria-label="Interactive time-spaced poses">
-    <div class="dialog-title">CoMoRe in 3D<button class="plain" aria-label="Close motion sequence" data-close><svg><use href="#close"/></svg></button></div>
-        <section class="motion" aria-label="Interactive CoMoRe reconstructions">
-          <canvas id="pose" tabindex="0" aria-label="Time-spaced views of one motion. Drag horizontally or use the left and right keys to rotate.">Animated poses from the real recordings.</canvas>
-          <div class="drag"><svg><use href="#orbit"/></svg>Drag to rotate</div>
-          <div class="hero-controls">
-            <button class="circle" id="hero-play" aria-label="Pause animation"><svg><use href="#pause"/></svg></button>
-            <select class="dark-select" id="motion-select" aria-label="Choose motion"></select>
-            <input type="range" id="hero-time" min="0" step="1" value="0" aria-label="Animation frame">
-          </div>
-        </section>
-    <div class="legend"><span>Joint error</span><span class="ramp">0 <i></i> ≥500 mm</span></div>
-    <p>Poses are centered at the pelvis and spaced to show time, not distance. Fainter poses show earlier instants.</p>
-  </dialog>
-  <dialog id="overview">
-    <div class="dialog-title">CoMoRe overview<button class="plain" aria-label="Close overview" data-close><svg><use href="#close"/></svg></button></div>
-    <video playsinline controls preload="none" src="videos/00_Overview.mp4" aria-label="Project overview"></video>
-    <label>Jump to <select id="chapters" class="dark-select" aria-label="Video chapters"></select></label>
-  </dialog>
-  <dialog id="figure">
-    <div class="dialog-title">CoMoRe method<button class="plain" aria-label="Close diagram" data-close><svg><use href="#close"/></svg></button></div>
-    <img alt="">
   </dialog>
   <script>
 {{DATA}}

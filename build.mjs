@@ -1,5 +1,5 @@
 // GitHub Pages serves the checked-in output. No external packages or runtime fetch
-// are needed for page layout, video links, preview stills, or the results tables.
+// are needed for page layout, video links or preview stills.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -23,7 +23,7 @@ const stride = parents.length * 8 * 4; // Eight poses with x, y, and a little-en
 const pageSize = 60; // 6 x 10 stereo pairs per full-resolution sheet.
 const posters = {};
 const versioned = path => path+'?v='+createHash('sha256').update(readFileSync(path)).digest('hex').slice(0,12);
-// Gallery display order only; keep the source order for chapters, stereo posters and tables.
+// Gallery display order only; keep the source order for stereo posters.
 const first=['real_04_07','real_04_05','real_04_12','real_05_15','real_02_01','real_01_01','real_01_03','real_05_12'];
 // Store byte differences from the same joint in the previous frame. Keeping
 // x, y and the two error bytes in separate planes makes HTTP gzip more effective.
@@ -84,27 +84,15 @@ const fallback = [...new Set(library.programs.map(v=>v.group))].map(group=>{
   const label=group==='Real'?'Real world':escape(group);
   return '        <details name="motions"'+(group==='Real'?' open':'')+'><summary>'+label+' · '+clips.length+'</summary>\n'+clips.join('\n')+'\n        </details>';
 });
-const real = library.scores.Real;
-const columns = ['Method','Seq. 01','Seq. 02','Seq. 04','Seq. 05'];
-const rows = real.map(([name,...values])=>{
-  assert.equal(values.length,columns.length-1);
-  const cells = values.map((v,i)=>{
-    const best = Number(v)===Math.min(...real.map(r=>Number(r[i+1])));
-    return '<td'+(best?' class="best"':'')+'>'+escape(v)+'</td>';
-  });
-  return '<tr><th scope="row">'+escape(name)+'</th>'+cells.join('')+'</tr>';
-});
 const embedded = {
-  LIBRARY:library,
-  PREVIEW:{parents, posters, stride, first, pageSize},
-  FILES:{poses:versioned('assets/poses.js'),viewer:versioned('motion.js')}
+  LIBRARY:{programs:library.programs},
+  PREVIEW:{parents, posters, stride, first, pageSize}
 };
 const slots = {
   STYLE:read('style.css')+'\n.lens{background-image:url(data:image/webp;base64,'+
     readFileSync('assets/eyes/posters.webp').toString('base64')+')}',
   DATA:Object.entries(embedded).map(([k,v])=>'const '+k+' = '+JSON.stringify(v).replaceAll('<','\\u003c')+';').join('\n'),
   CLIPS:fallback.join('\n'),
-  REAL_TABLE:'<thead><tr>'+columns.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody>',
   APP:read('site.js')
 };
 const html=read('src/page.html').replace(/\{\{([A-Z_]+)\}\}/g,(_,key)=>{
