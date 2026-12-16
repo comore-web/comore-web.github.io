@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
+import { flow } from './src/pipeline.mjs';
 
 const read = file => readFileSync(file, 'utf8').trimEnd();
 const checking=process.argv.includes('--check');
@@ -92,6 +93,7 @@ const embedded = {
   PREVIEW:{parents, posters, stride, first, pageSize}
 };
 const slots = {
+  FLOW:flow,
   STYLE:read('style.css')+'\n.lens{background-image:url(data:image/webp;base64,'+
     readFileSync('assets/eyes/posters.webp').toString('base64')+')}',
   DATA:Object.entries(embedded).map(([k,v])=>'const '+k+' = '+JSON.stringify(v).replaceAll('<','\\u003c')+';').join('\n'),

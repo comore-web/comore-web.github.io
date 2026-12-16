@@ -26,6 +26,7 @@
     <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" stroke-width="2"/></symbol>
     <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
     <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
     <symbol id="collection-Real" viewBox="0 0 24 24">
@@ -88,11 +89,17 @@
         <p><strong>RTMPose</strong> locates joints in a standing photo, including the head and neck. The known size of the <strong>AprilTags</strong> sets the scale for estimating bone lengths.</p>
       </section>
       <section id="pipeline" aria-labelledby="pipeline-title">
-        <h2 id="pipeline-title">Pipeline</h2>
+        <div class="pipeline-head row">
+          <h2 id="pipeline-title">Pipeline</h2>
+          <button type="button" class="flow-control row" hidden><svg aria-hidden="true"><use href="#pause"/></svg><span>Pause flow</span></button>
+        </div>
         <a class="diagram" href="assets/pipeline_6.png" aria-label="Enlarge the reconstruction pipeline" title="Enlarge pipeline">
           <svg class="enlarge" aria-hidden="true"><use href="#icon-expand"/></svg>
-          <img width="1891" height="715" decoding="async" loading="lazy" src="assets/pipeline_6.png"
-               alt="Motion TCN and conditional diffusion estimate poses independently. A weight network compares them in the head frame. The decoder blends bone directions and shared branch rotations, then anchors the skeleton at the head.">
+          <span class="diagram-art">
+            <img width="1891" height="715" decoding="async" loading="lazy" src="assets/pipeline_6.png"
+                 alt="Motion TCN and conditional diffusion estimate poses independently. A weight network compares them in the head frame. The decoder blends bone directions and shared branch rotations, then anchors the skeleton at the head.">
+            {{FLOW}}
+          </span>
         </a>
         <p>A <strong>Motion TCN</strong> predicts poses directly, while <strong>conditional diffusion</strong> denoises a motion sequence over 30 steps. CoMoRe blends these estimates offline, adjusting the weights for each body segment over time. The 22-joint skeleton preserves bone lengths and branch angles.</p>
       </section>
@@ -115,6 +122,18 @@
       </div>
       <p id="empty" hidden>No matching motions. <button id="clear-search">Clear search</button></p>
     </section>
+    <section class="wrap" id="citation" aria-labelledby="citation-title">
+      <div class="citation-head row">
+        <h2 id="citation-title">Citation</h2>
+        <button class="row" type="button" id="copy-bib" hidden><svg aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Copy BibTeX</span></button>
+      </div>
+      <pre aria-label="BibTeX template"><code id="bibtex">@misc{zhang2026comore,
+  title  = {{CoMoRe}: Structure-Preserving Fusion for Sparse-Sensor Whole-Body Motion Reconstruction},
+  author = {Zhang, Junjie and Li, Liyun and Li, Xuanyi},
+  year   = {2026},
+  url    = {https://comore-web.github.io/}
+}</code></pre>
+    </section>
   </main>
   <dialog id="diagram-view" aria-labelledby="diagram-title">
     <div class="diagram-head">
@@ -122,7 +141,7 @@
       <button type="button" id="diagram-size">Zoom in</button>
       <button type="button" class="plain" data-close aria-label="Close diagram"><svg aria-hidden="true"><use href="#close"/></svg></button>
     </div>
-    <div class="diagram-scroll" tabindex="0" role="region" aria-labelledby="diagram-title"><img alt=""></div>
+    <div class="diagram-scroll" tabindex="0" role="region" aria-labelledby="diagram-title"><div class="diagram-art"><img alt=""></div></div>
   </dialog>
   <dialog id="comparison" aria-labelledby="clip-name">
     <div class="watch">

@@ -458,6 +458,7 @@
     clip.pause();
     comparison.showModal();
     schedule();
+    updateFlow();
     grid(false);
     $('#clip-name').textContent=v.name;
     $('#clip-note').textContent = v.seq ?
@@ -514,6 +515,56 @@
 
   const diagram=$('#diagram-view'), image=diagram.querySelector('img');
   const viewport=diagram.querySelector('.diagram-scroll'), size=$('#diagram-size');
+  const pipeline=$('#pipeline .diagram-art'), signals=pipeline.querySelector('.signals');
+  const flowButton=$('#pipeline .flow-control');
+  const canAnimate=typeof signals.pauseAnimations==='function';
+  let flowPlaying=!lessMotion.matches, inView=true;
+  function updateFlow(){
+    if(!canAnimate)return;
+    const expanded=diagram.contains(signals);
+    const visible=expanded ? diagram.open && image.complete : inView && !$('dialog[open]') && pipeline.querySelector('img').complete;
+    if(flowPlaying && visible && !document.hidden) signals.unpauseAnimations();
+    else signals.pauseAnimations();
+    const label=flowPlaying?'Pause flow':'Play flow';
+    flowButton.querySelector('use').setAttribute('href',flowPlaying?'#pause':'#play');
+    flowButton.querySelector('span').textContent=label;
+    flowButton.setAttribute('aria-label',label);
+  }
+  // Use a single SVG clock and control in both the inline and enlarged views.
+  function moveFlow(expand){
+    if(!canAnimate)return;
+    const time=signals.getCurrentTime();
+    (expand?image.parentElement:pipeline).append(signals);
+    if(expand)size.before(flowButton);
+    else $('.pipeline-head').append(flowButton);
+    signals.setCurrentTime(time);
+    updateFlow();
+  }
+  if(canAnimate){
+    signals.pauseAnimations();
+    signals.setCurrentTime(0);
+    signals.removeAttribute('hidden');
+    flowButton.hidden=false;
+    flowButton.onclick=()=>{flowPlaying=!flowPlaying;updateFlow();};
+    lessMotion.addEventListener('change',e=>{flowPlaying=!e.matches;updateFlow();});
+    if('IntersectionObserver' in window){
+      inView=false;
+      new IntersectionObserver(([entry])=>{
+        inView=entry.isIntersecting;
+        updateFlow();
+      }).observe(pipeline);
+    }
+    pipeline.querySelector('img').addEventListener('load',updateFlow);
+    image.addEventListener('load',updateFlow);
+    document.addEventListener('visibilitychange',updateFlow);
+    for(const modal of [diagram,comparison]){
+      modal.addEventListener('close',()=>{
+        if(modal===diagram && diagram.contains(signals))moveFlow(false);
+        else updateFlow();
+      });
+    }
+    updateFlow();
+  }
   function showActual(actual){
     viewport.classList.toggle('actual',actual);
     size.textContent=actual?'Fit to screen':'Zoom in';
@@ -530,6 +581,8 @@
       image.alt=source.alt;
       image.src=link.href;
       diagram.showModal();
+      if(pipeline.contains(source))moveFlow(true);
+      else updateFlow();
       showActual(window.innerWidth<900);
       size.hidden=+source.getAttribute('width')<=window.innerWidth*.96-24 && +source.getAttribute('height')<=window.innerHeight*.95-80;
       schedule();
@@ -543,4 +596,24 @@
       if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) d.close();
     };
   }
+
+  const copy=$('#copy-bib'), bib=$('#bibtex');
+  let resetCopy;
+  copy.hidden=false;
+  copy.onclick=async()=>{
+    const status=copy.querySelector('span');
+    clearTimeout(resetCopy);
+    try{
+      await navigator.clipboard.writeText(bib.textContent);
+      status.textContent='Copied';
+    }catch{
+      const range=document.createRange();
+      range.selectNodeContents(bib);
+      const selection=window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent='Text selected';
+    }
+    resetCopy=setTimeout(()=>{status.textContent='Copy BibTeX';},2400);
+  };
 })();
