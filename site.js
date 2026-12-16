@@ -516,7 +516,7 @@
   const viewport=diagram.querySelector('.diagram-scroll'), size=$('#diagram-size');
   function showActual(actual){
     viewport.classList.toggle('actual',actual);
-    size.textContent=actual?'Fit to screen':'Actual size';
+    size.textContent=actual?'Fit to screen':'Zoom in';
     viewport.scrollTo(0,0);
   }
   size.onclick=()=>showActual(!viewport.classList.contains('actual'));

@@ -115,7 +115,8 @@ nav{gap:.65rem;justify-content:center;flex-wrap:wrap;margin-top:1.35rem;font-siz
 .demos svg{display:block;width:100%;height:auto;overflow:hidden}
 figcaption{font-size:1.08rem;letter-spacing:-.018em;line-height:1.6;margin-top:16px;color:#414b60;text-wrap:balance}
 figcaption strong{font-weight:700;color:var(--ink)}
-.system{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.775fr);gap:clamp(1.5rem,3vw,3rem);margin-top:clamp(2.25rem,3.5vw,3.5rem)}
+/* The three column widths follow the original figures' aspect ratios. */
+.system{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr) minmax(0,1.775fr);gap:clamp(1.5rem,2.4vw,2.25rem);margin-top:clamp(2.25rem,3.5vw,3.5rem)}
 .system h2{display:flex;align-items:center;min-height:38px}
 .system p{margin-top:.85rem;color:#414b60;line-height:1.6;text-wrap:pretty}
 .system strong{font-weight:620;color:var(--ink)}
@@ -194,12 +195,17 @@ figcaption strong{font-weight:700;color:var(--ink)}
 #comparison #baseline,#comparison #speed{flex:none}
 @media(max-width:1060px){
   :root{--inset:4vw}
+  .system{grid-template-columns:minmax(0,1fr) minmax(0,1.03fr)}
+  #pipeline{grid-column:1/-1}
   .gallery-top{gap:1.4rem}
   #collections{gap:1rem}
   .search{width:11.5rem}
 }
+@media(max-width:900px) and (orientation:portrait){
+  /* Keep the standing pose in view while the scale diagram is one swipe away. */
+  .diagram-scroll.actual img{max-width:210%;max-height:calc(95dvh - 5rem)}
+}
 @media(max-width:900px){
-  .system{grid-template-columns:minmax(0,1fr)}
   .gallery-top{flex-wrap:wrap;justify-content:space-between;gap:1rem}
   #collections{order:3}
   .methods{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -211,6 +217,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
   #collections{justify-content:space-between}
 }
 @media(max-width:720px){
+  .system{grid-template-columns:minmax(0,1fr)}
   .with-stereo:not(.full) .focus,.with-stereo.pair:not(.full) .focus{grid-template-columns:1fr;align-content:center;gap:4%;padding:3% 2% 13%}
   .with-stereo .eyes{grid-template-columns:1fr 1fr;gap:5px}
   .with-stereo:not(.full) .screen{aspect-ratio:1}
@@ -351,7 +358,16 @@ figcaption strong{font-weight:700;color:var(--ink)}
           <img width="647" height="434" decoding="async" loading="lazy" src="assets/wearable_setup.png"
                alt="A participant wearing a PICO 4 Ultra Enterprise headset and five WT901PWIFI sensors. A close-up shows the marker, IMU and strap.">
         </a>
-        <p>Each strap holds an IMU and a visual marker. Five IMUs (<strong>US$89 total</strong>) track waist, wrist and ankle motion. A PICO headset tracks head pose.</p>
+        <p>Five IMUs (<strong>US$89 total</strong>) track motion at the waist, wrists and ankles. Each strap carries an AprilTag. A PICO headset tracks head pose.</p>
+      </section>
+      <section id="calibration" aria-labelledby="calibration-title">
+        <h2 id="calibration-title">Calibration</h2>
+        <a class="diagram" href="assets/marker_length_estimation.webp" aria-label="Enlarge the skeleton calibration example" title="Enlarge skeleton calibration">
+          <svg class="enlarge" aria-hidden="true"><use href="#icon-expand"/></svg>
+          <img width="2193" height="1428" decoding="async" loading="lazy" src="assets/marker_length_estimation.webp"
+               alt="A standing participant with a skeleton overlay. Markers at the waist and ankles provide a reference plane for the scaled skeleton on the right, including the head and neck.">
+        </a>
+        <p><strong>RTMPose</strong> locates joints in a standing photo, including the head and neck. The known size of the <strong>AprilTags</strong> sets the scale for estimating bone lengths.</p>
       </section>
       <section id="pipeline" aria-labelledby="pipeline-title">
         <h2 id="pipeline-title">Pipeline</h2>
@@ -441,7 +457,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
   <dialog id="diagram-view" aria-labelledby="diagram-title">
     <div class="diagram-head">
       <h3 id="diagram-title"></h3>
-      <button type="button" id="diagram-size">Actual size</button>
+      <button type="button" id="diagram-size">Zoom in</button>
       <button type="button" class="plain" data-close aria-label="Close diagram"><svg aria-hidden="true"><use href="#close"/></svg></button>
     </div>
     <div class="diagram-scroll" tabindex="0" role="region" aria-labelledby="diagram-title"><img alt=""></div>
@@ -1011,7 +1027,7 @@ const PREVIEW = {"parents":[-1,0,1,2,3,0,5,6,7,0,9,10,11,12,11,14,15,16,11,18,19
   const viewport=diagram.querySelector('.diagram-scroll'), size=$('#diagram-size');
   function showActual(actual){
     viewport.classList.toggle('actual',actual);
-    size.textContent=actual?'Fit to screen':'Actual size';
+    size.textContent=actual?'Fit to screen':'Zoom in';
     viewport.scrollTo(0,0);
   }
   size.onclick=()=>showActual(!viewport.classList.contains('actual'));

@@ -76,7 +76,16 @@
           <img width="647" height="434" decoding="async" loading="lazy" src="assets/wearable_setup.png"
                alt="A participant wearing a PICO 4 Ultra Enterprise headset and five WT901PWIFI sensors. A close-up shows the marker, IMU and strap.">
         </a>
-        <p>Each strap holds an IMU and a visual marker. Five IMUs (<strong>US$89 total</strong>) track waist, wrist and ankle motion. A PICO headset tracks head pose.</p>
+        <p>Five IMUs (<strong>US$89 total</strong>) track motion at the waist, wrists and ankles. Each strap carries an AprilTag. A PICO headset tracks head pose.</p>
+      </section>
+      <section id="calibration" aria-labelledby="calibration-title">
+        <h2 id="calibration-title">Calibration</h2>
+        <a class="diagram" href="assets/marker_length_estimation.webp" aria-label="Enlarge the skeleton calibration example" title="Enlarge skeleton calibration">
+          <svg class="enlarge" aria-hidden="true"><use href="#icon-expand"/></svg>
+          <img width="2193" height="1428" decoding="async" loading="lazy" src="assets/marker_length_estimation.webp"
+               alt="A standing participant with a skeleton overlay. Markers at the waist and ankles provide a reference plane for the scaled skeleton on the right, including the head and neck.">
+        </a>
+        <p><strong>RTMPose</strong> locates joints in a standing photo, including the head and neck. The known size of the <strong>AprilTags</strong> sets the scale for estimating bone lengths.</p>
       </section>
       <section id="pipeline" aria-labelledby="pipeline-title">
         <h2 id="pipeline-title">Pipeline</h2>
@@ -110,7 +119,7 @@
   <dialog id="diagram-view" aria-labelledby="diagram-title">
     <div class="diagram-head">
       <h3 id="diagram-title"></h3>
-      <button type="button" id="diagram-size">Actual size</button>
+      <button type="button" id="diagram-size">Zoom in</button>
       <button type="button" class="plain" data-close aria-label="Close diagram"><svg aria-hidden="true"><use href="#close"/></svg></button>
     </div>
     <div class="diagram-scroll" tabindex="0" role="region" aria-labelledby="diagram-title"><img alt=""></div>

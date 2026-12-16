@@ -104,7 +104,8 @@ nav{gap:.65rem;justify-content:center;flex-wrap:wrap;margin-top:1.35rem;font-siz
 .demos svg{display:block;width:100%;height:auto;overflow:hidden}
 figcaption{font-size:1.08rem;letter-spacing:-.018em;line-height:1.6;margin-top:16px;color:#414b60;text-wrap:balance}
 figcaption strong{font-weight:700;color:var(--ink)}
-.system{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.775fr);gap:clamp(1.5rem,3vw,3rem);margin-top:clamp(2.25rem,3.5vw,3.5rem)}
+/* The three column widths follow the original figures' aspect ratios. */
+.system{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr) minmax(0,1.775fr);gap:clamp(1.5rem,2.4vw,2.25rem);margin-top:clamp(2.25rem,3.5vw,3.5rem)}
 .system h2{display:flex;align-items:center;min-height:38px}
 .system p{margin-top:.85rem;color:#414b60;line-height:1.6;text-wrap:pretty}
 .system strong{font-weight:620;color:var(--ink)}
@@ -183,12 +184,17 @@ figcaption strong{font-weight:700;color:var(--ink)}
 #comparison #baseline,#comparison #speed{flex:none}
 @media(max-width:1060px){
   :root{--inset:4vw}
+  .system{grid-template-columns:minmax(0,1fr) minmax(0,1.03fr)}
+  #pipeline{grid-column:1/-1}
   .gallery-top{gap:1.4rem}
   #collections{gap:1rem}
   .search{width:11.5rem}
 }
+@media(max-width:900px) and (orientation:portrait){
+  /* Keep the standing pose in view while the scale diagram is one swipe away. */
+  .diagram-scroll.actual img{max-width:210%;max-height:calc(95dvh - 5rem)}
+}
 @media(max-width:900px){
-  .system{grid-template-columns:minmax(0,1fr)}
   .gallery-top{flex-wrap:wrap;justify-content:space-between;gap:1rem}
   #collections{order:3}
   .methods{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -200,6 +206,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
   #collections{justify-content:space-between}
 }
 @media(max-width:720px){
+  .system{grid-template-columns:minmax(0,1fr)}
   .with-stereo:not(.full) .focus,.with-stereo.pair:not(.full) .focus{grid-template-columns:1fr;align-content:center;gap:4%;padding:3% 2% 13%}
   .with-stereo .eyes{grid-template-columns:1fr 1fr;gap:5px}
   .with-stereo:not(.full) .screen{aspect-ratio:1}

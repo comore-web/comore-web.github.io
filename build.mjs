@@ -77,6 +77,7 @@ const links = library.programs.map(clip=>{
 assert.equal(links.length,51);
 assert(existsSync('assets/activities.webp'));
 assert(existsSync('assets/wearable_setup.png'));
+assert(existsSync('assets/marker_length_estimation.webp'));
 assert(existsSync('assets/pipeline_6.png'));
 assert.equal(Object.keys(posters).length,links.length);
 assert(first.every(id=>posters[id]));
