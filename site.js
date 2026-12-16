@@ -141,7 +141,7 @@
   let playing=!lessMotion.matches;
   let filter='Real', animation=0, previous=0;
   const items=[];
-  const frameMs=1000/15;
+  const frameMs=1000/30;
   const connection=navigator.connection;
   const conserve=connection?.saveData || /2g/.test(connection?.effectiveType);
   const orderOfBones=[1,2,3,4,14,15,16,17,9,10,11,12,13,5,6,7,8,18,19,20,21];
@@ -154,7 +154,7 @@
   function setLoop(item,encoded){
     const packed=decode(encoded), {stride}=PREVIEW;
     const plane=packed.length/4, length=packed.length/stride;
-    if(!Number.isInteger(length) || item.frame>=length) throw new Error('Invalid preview length');
+    if(length!==Math.ceil(item.sourceFrames/2)) throw new Error('Incomplete preview');
     // Reverse build.mjs packing, including unsigned byte wraparound.
     const samples=new Uint8Array(packed.length);
     for(let i=0;i<samples.length;i++){
@@ -173,17 +173,27 @@
       const base=start+k*88;
       const x=j=>bytes[base+j*4], y=j=>bytes[base+j*4+1];
       const err=j=>(bytes[base+j*4+2]+256*bytes[base+j*4+3])/10;
+      // A coordinate of 255 marks a missing joint, never a valid projection.
+      let present=false;
       for(const j of orderOfBones){
         const p=PREVIEW.parents[j];
+        if(x(j)===255 || x(p)===255) continue;
         const far=j<5 || j>=14 && j<=17;
         ctx.strokeStyle=ghost?'#cbd5df':k?colorAt((err(p)+err(j))/2):far?'#758196':'#33445b';
         ctx.lineWidth=ghost?2.7:j>=9 && j<=12?7.1:5.8;
         ctx.beginPath();ctx.moveTo(x(p),y(p));ctx.lineTo(x(j),y(j));ctx.stroke();
       }
       for(let j=0;j<22;j++){
-        if(ghost && j!==13) continue;
+        if(x(j)===255 || (ghost && j!==13)) continue;
+        present=true;
         ctx.fillStyle=ghost?'#cbd5df':k?colorAt(err(j)):'#33445b';
         ctx.beginPath();ctx.arc(x(j),y(j),j===13?9:3.8,0,Math.PI*2);ctx.fill();
+      }
+      if(!ghost && !present){
+        ctx.fillStyle='#596577';
+        ctx.font='600 20px Inter, sans-serif';
+        ctx.textAlign='center';
+        ctx.fillText('No GT',96,124);
       }
     }
     if(method) lines(0,true);
@@ -195,16 +205,28 @@
     }
     const start=item.animated?item.frame*PREVIEW.stride:0;
     item.contexts.forEach((ctx,m)=>drawPose(ctx,item.samples,start,m));
-    if(item.sprite) drawEyes(item);
+    if(item.video.seq) drawEyes(item);
   }
   function drawEyes(item){
-    if(!item.views){
-      item.views=Array.from(item.element.querySelectorAll('.lens canvas'),c=>c.getContext('2d'));
+    const page=Math.floor(item.frame/PREVIEW.pageSize);
+    if(item.near && (item.visible || previewsActive())) loadPage(item,page);
+    const sheet=item.pages?.get(page)?.image;
+    const image=sheet || item.mini;
+    const stereo=item.element.querySelector('.stereo');
+    if(!image){
+      if(stereo.dataset.state==='ready') stereo.dataset.state='loading';
+      return;
     }
-    // Atlas cells contain the two eyes from one redacted frame, not separate video clocks.
-    const w=item.sprite.width/12, h=w*3/4;
-    const x=item.frame%6*2*w, y=Math.floor(item.frame/6)*h;
-    item.views.forEach((ctx,i)=>ctx.drawImage(item.sprite,x+i*w,y,w,h,0,0,192,144));
+    if(!item.views){
+      item.views=Array.from(stereo.querySelectorAll('canvas'),c=>c.getContext('2d'));
+    }
+    // Both resolutions have every sample, including any cuts in the MP4.
+    const index=sheet?item.frame%PREVIEW.pageSize:item.frame;
+    const columns=sheet?6:24;
+    const w=image.width/(columns*2), h=w*3/4;
+    const x=index%columns*2*w, y=Math.floor(index/columns)*h;
+    item.views.forEach((ctx,i)=>ctx.drawImage(image,x+i*w,y,w,h,0,0,192,144));
+    if(stereo.dataset.state!=='ready') stereo.dataset.state='ready';
   }
   function loadLoop(item,priority='auto'){
     const info=PREVIEW.posters[item.video.id];
@@ -222,70 +244,77 @@
     drawPreview(item);
     if(observer) loadLoop(item);
   }
-  // The compressed source stays cached independently of the playback clock.
-  function eyeSource(item){
-    const url=PREVIEW.posters[item.video.id].eyes;
-    if(location.protocol==='file:') return url;
-    if(!item.eyeSource){
-      item.eyeSource=fetch(url,{priority:'low'}).then(response=>{
-        if(!response.ok) throw new Error('Stereo preview unavailable');
-        return response.blob();
-      }).then(blob=>URL.createObjectURL(blob)).catch(()=>{
-        item.eyeSource=null;
-        return url;
+  function readSheet(src,priority){
+    const image=new Image();
+    image.fetchPriority=priority;
+    image.decoding='async';
+    return new Promise(resolve=>{
+      image.onload=async()=>{
+        if(image.decode) await image.decode().catch(()=>{});
+        resolve(image);
+      };
+      image.onerror=()=>resolve(null);
+      image.src=src;
+    });
+  }
+  function loadEyes(item){
+    const info=PREVIEW.posters[item.video.id];
+    if(!info.mini || item.mini) return;
+    if(!item.loading){
+      item.loading=readSheet(info.mini,'low').then(image=>{
+        item.loading=null;
+        item.mini=image;
+        if(image && !item.element.hidden && item.samples) drawPreview(item);
       });
     }
-    return item.eyeSource;
+    return item.loading;
   }
-  function compactEyes(item){
-    // A full atlas is ~13 MB decoded. Keep all its frames at quarter width
-    // offscreen, restoring the source before the row enters the viewport.
-    if(!(item.sprite instanceof HTMLImageElement)) return;
-    const atlas=document.createElement('canvas');
-    atlas.width=item.sprite.width/4;
-    atlas.height=item.sprite.height/4;
-    atlas.getContext('2d').drawImage(item.sprite,0,0,atlas.width,atlas.height);
-    item.sprite=atlas;
-  }
-  async function loadEyes(item){
-    const {element:el}=item, info=PREVIEW.posters[item.video.id];
-    const upgrade=item.near && item.sprite instanceof HTMLCanvasElement;
-    if(info.eyes && !item.loading && (!item.sprite || upgrade)){
-      const img=new Image();
-      img.decoding='async';
-      img.fetchPriority='low';
-      item.loading=true;
-      if(!item.sprite) el.querySelector('.stereo').dataset.state='loading';
-      img.onload=async()=>{
-        if(img.decode) await img.decode().catch(()=>{}); // onload is enough for older decoders.
-        item.loading=false;
-        item.sprite=img;
-        if(!item.near) compactEyes(item);
-        if(!el.hidden && item.samples) drawPreview(item);
-        el.querySelector('.stereo').dataset.state='ready';
+  // Always paint the matching frame from the compact timeline while the
+  // detailed sheet loads. Keep at most the current and next page per near row.
+  function loadPage(item,page){
+    const urls=PREVIEW.posters[item.video.id].eyes;
+    const pages=item.pages ??= new Map();
+    const next=(page+1)%urls.length;
+    const prefetch=!conserve && previewsActive();
+    if(!pages.has(page) || (prefetch && !pages.has(next))){
+      for(const key of pages.keys()) if(key!==page && key!==next) pages.delete(key);
+      const request=index=>{
+        if(pages.has(index)) return;
+        const entry={};
+        pages.set(index,entry);
+        readSheet(urls[index],index===page?'auto':'low').then(image=>{
+          if(!image || pages.get(index)!==entry) return;
+          entry.image=image;
+          if(!item.element.hidden && index===Math.floor(item.frame/PREVIEW.pageSize)) drawPreview(item);
+        });
       };
-      img.onerror=()=>{
-        item.loading=false;
-        if(!item.sprite) el.querySelector('.stereo').dataset.state='offline';
-      };
-      img.src=await eyeSource(item);
+      request(page);
+      if(prefetch) request(next);
     }
   }
-  let paintGroup=0;
+  let paintGroup=0, pendingSteps=0;
   const groupsPerPass=6;
   function tick(now){
     const steps=Math.floor((now-previous)/frameMs);
     if(steps>0){
       previous+=steps*frameMs;
+      pendingSteps+=steps;
       // Every loaded loop advances, including rows outside the viewport.
       for(const item of items){
         if(!item.animated) continue;
-        item.frame=(item.frame+steps)%item.length;
+        // Keep the source timebase: a final unpaired sample lasts 1/30 s.
+        const last=item.frame;
+        item.position=(item.position+steps)%item.sourceFrames;
+        item.frame=Math.floor(item.position/2);
         // Spread far-away paints across ticks. The approach band always shows
         // the current frame, including on a jump to a distant row.
-        if(!item.element.hidden && (item.near || item.group===paintGroup)) drawPreview(item);
+        if(item.element.hidden) continue;
+        if(item.near ? item.frame!==last : pendingSteps>=2 && item.group===paintGroup) drawPreview(item);
       }
-      paintGroup=(paintGroup+1)%groupsPerPass;
+      if(pendingSteps>=2){
+        pendingSteps%=2;
+        paintGroup=(paintGroup+1)%groupsPerPass;
+      }
     }
     animation=requestAnimationFrame(tick);
   }
@@ -319,6 +348,7 @@
   const observer=window.IntersectionObserver && new IntersectionObserver(entries=>{
     for(const e of entries){
       const item=e.target.closest('article').preview;
+      item.visible=e.isIntersecting;
       if(e.isIntersecting){
         prepare(item);
         loadEyes(item);
@@ -332,8 +362,8 @@
       item.near=e.isIntersecting;
       if(item.near){
         prepare(item);
-        if((item.eyeSource && playing) || item.sprite) loadEyes(item);
-      }else compactEyes(item);
+        if(previewsActive() && !conserve) loadEyes(item);
+      }else item.pages?.clear();
     }
   },{rootMargin:conserve?'400px 0px':'400px 0px 700px'});
   const {first}=PREVIEW;
@@ -370,12 +400,12 @@
       cell.onclick=()=>choose(v,m===0||m===7?undefined:name);
       row.append(cell);
     });
-    el.preview={element:el,video:v,frame:PREVIEW.posters[v.id].index,group:items.length%groupsPerPass};
+    el.preview={element:el,video:v,frame:0,position:0,sourceFrames:Math.round(v.duration*30),group:items.length%groupsPerPass};
     if(PREVIEW.posters[v.id].inline) setLoop(el.preview,PREVIEW.posters[v.id].inline);
     items.push(el.preview);
     tiles.append(el);
     if(observer){loader.observe(el);observer.observe(el.querySelector('.strip'));}
-    else {el.preview.near=true;prepare(el.preview);}
+    else {el.preview.near=true;prepare(el.preview);loadEyes(el.preview);}
   }
   list.style.setProperty('--poster-height',realClips.length*100+'%');
   list.replaceChildren(tiles);
@@ -400,10 +430,7 @@
     .flatMap(key=>items.filter(item=>item.video.group===key).slice(0,2));
   const warmLoops=warmer([...synthetic,...items.slice(1).filter(i=>!synthetic.includes(i))],
     item=>loadLoop(item,'low'));
-  const warmEyes=warmer(items.filter(i=>i.video.seq),async item=>{
-    await eyeSource(item);
-    if(playing) loadEyes(item);
-  });
+  const warmEyes=warmer(items.filter(i=>i.video.seq),loadEyes);
   function updateList(key=filter){
     const top=$('.tools').getBoundingClientRect().top;
     const backToStart=top<=1 && $('#explorer').getBoundingClientRect().top<0;

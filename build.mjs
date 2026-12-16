@@ -20,6 +20,7 @@ const library = data('assets/library.js','LIBRARY');
 const parents = data('assets/poses.js','MOTION').parents;
 assert.equal(parents.length,22);
 const stride = parents.length * 8 * 4; // Eight poses with x, y, and a little-endian error in tenths of mm.
+const pageSize = 60; // 6 x 10 stereo pairs per full-resolution sheet.
 const posters = {};
 const versioned = path => path+'?v='+createHash('sha256').update(readFileSync(path)).digest('hex').slice(0,12);
 // Gallery display order only; keep the source order for chapters, stereo posters and tables.
@@ -41,7 +42,9 @@ for(let part=0;part<5;part++){
     assert(/^[a-z0-9_]+$/.test(id));
     const bytes=Buffer.from(encoded,'base64');
     assert.equal(bytes.length%stride,0);
-    assert(index>=0 && index<bytes.length/stride && !posters[id],id);
+    const clip=library.programs.find(v=>v.id===id);
+    assert(clip && index===0 && !posters[id],id);
+    assert.equal(bytes.length/stride,Math.ceil(Math.round(clip.duration*30)/2),id+' must cover the entire MP4');
     const packed=pack(bytes);
     if(id===first[0]){
       // The first clip can move even if the connection stalls after the HTML.
@@ -59,7 +62,12 @@ const links = library.programs.map(clip=>{
   assert(existsSync(clip.src),clip.src);
   const preview=posters[clip.id];
   assert(preview,clip.id);
-  if(clip.group==='Real') preview.eyes=versioned('assets/eyes/'+clip.id+'.webp');
+  if(clip.group==='Real'){
+    const base='assets/eyes/'+clip.id;
+    preview.mini=versioned(base+'-mini.webp');
+    const count=Math.ceil(Math.round(clip.duration*30)/(pageSize*2));
+    preview.eyes=Array.from({length:count},(_,i)=>versioned(base+(i?'-'+i:'')+'.webp'));
+  }
   const meta = clip.seq ? 'Sequence '+clip.seq+' · '+Math.floor(clip.start/60)+':'+String(Math.floor(clip.start%60)).padStart(2,'0') : clip.group;
   return '        <a href="'+escape(clip.src)+'">'+escape(clip.name)+' <small>'+escape(meta)+'</small></a>';
 });
@@ -85,7 +93,7 @@ const rows = real.map(([name,...values])=>{
 });
 const embedded = {
   LIBRARY:library,
-  PREVIEW:{parents, posters, stride, first},
+  PREVIEW:{parents, posters, stride, first, pageSize},
   FILES:{poses:versioned('assets/poses.js'),viewer:versioned('motion.js')}
 };
 const slots = {
