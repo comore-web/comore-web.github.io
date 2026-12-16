@@ -209,7 +209,7 @@
   }
   function drawEyes(item){
     const page=Math.floor(item.frame/PREVIEW.pageSize);
-    if(item.near && (item.visible || previewsActive())) loadPage(item,page);
+    if(item.near && (item.visible || (!conserve && previewsActive()))) loadPage(item,page);
     const sheet=item.pages?.get(page)?.image;
     const image=sheet || item.mini;
     const stereo=item.element.querySelector('.stereo');

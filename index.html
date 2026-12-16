@@ -776,7 +776,7 @@ const FILES = {"poses":"assets/poses.js?v=9bebe706e857","viewer":"motion.js?v=e9
   }
   function drawEyes(item){
     const page=Math.floor(item.frame/PREVIEW.pageSize);
-    if(item.near && (item.visible || previewsActive())) loadPage(item,page);
+    if(item.near && (item.visible || (!conserve && previewsActive()))) loadPage(item,page);
     const sheet=item.pages?.get(page)?.image;
     const image=sheet || item.mini;
     const stereo=item.element.querySelector('.stereo');
