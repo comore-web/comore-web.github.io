@@ -68,6 +68,26 @@
       </div>
       <figcaption>CoMoRe, a <strong>Co</strong>mplementary <strong>Mo</strong>tion <strong>Re</strong>construction framework using five IMUs and head tracking.</figcaption>
     </figure>
+    <div class="wrap system">
+      <section id="hardware" aria-labelledby="hardware-title">
+        <h2 id="hardware-title">Hardware</h2>
+        <a class="diagram" href="assets/wearable_setup.png" aria-label="Enlarge the wearable setup" title="Enlarge hardware photo">
+          <svg class="enlarge" aria-hidden="true"><use href="#icon-expand"/></svg>
+          <img width="647" height="434" decoding="async" loading="lazy" src="assets/wearable_setup.png"
+               alt="A participant wearing a PICO 4 Ultra Enterprise headset and five WT901PWIFI sensors. A close-up shows the marker, IMU and strap.">
+        </a>
+        <p>Each strap holds an IMU and a visual marker. Five IMUs (<strong>US$89 total</strong>) track waist, wrist and ankle motion. A PICO headset tracks head pose.</p>
+      </section>
+      <section id="pipeline" aria-labelledby="pipeline-title">
+        <h2 id="pipeline-title">Pipeline</h2>
+        <a class="diagram" href="assets/pipeline_6.png" aria-label="Enlarge the reconstruction pipeline" title="Enlarge pipeline">
+          <svg class="enlarge" aria-hidden="true"><use href="#icon-expand"/></svg>
+          <img width="1891" height="715" decoding="async" loading="lazy" src="assets/pipeline_6.png"
+               alt="Motion TCN and conditional diffusion estimate poses independently. A weight network compares them in the head frame. The decoder blends bone directions and shared branch rotations, then anchors the skeleton at the head.">
+        </a>
+        <p>A <strong>Motion TCN</strong> predicts poses directly, while <strong>conditional diffusion</strong> denoises a motion sequence over 30 steps. CoMoRe blends these estimates offline, adjusting the weights for each body segment over time. The 22-joint skeleton preserves bone lengths and branch angles.</p>
+      </section>
+    </div>
     <section class="wrap band" id="explorer" aria-labelledby="gallery-title">
       <div class="tools">
       <div class="gallery-top">
@@ -87,6 +107,14 @@
       <p id="empty" hidden>No matching motions. <button id="clear-search">Clear search</button></p>
     </section>
   </main>
+  <dialog id="diagram-view" aria-labelledby="diagram-title">
+    <div class="diagram-head">
+      <h3 id="diagram-title"></h3>
+      <button type="button" id="diagram-size">Actual size</button>
+      <button type="button" class="plain" data-close aria-label="Close diagram"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div class="diagram-scroll" tabindex="0" role="region" aria-labelledby="diagram-title"><img alt=""></div>
+  </dialog>
   <dialog id="comparison" aria-labelledby="clip-name">
     <div class="watch">
       <div class="watch-head">

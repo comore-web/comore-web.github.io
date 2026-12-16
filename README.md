@@ -19,6 +19,7 @@ Playback and background preloading pause when the user pauses previews, a dialog
 ## How the demonstrations work
 
 - The five photo panels are time composites, not synchronized third-person footage.
+- Hardware and Pipeline show the paper’s wearable setup and model diagram. Both open at a larger scale; the underlying PNG links also work without JavaScript. The price is for the five IMUs only.
 - Each gallery row shows the reference, six dataset-specific baselines and CoMoRe with the same camera, scale and times. The loops include every retained interval in video order, starting at frame zero. Select a baseline to view its full-resolution comparison.
 - `assets/loops/*.js` contains the projected 15 Hz loops, grouped by section. Each clip stores a poster index and base64 bytes ordered by frame, method (same as video), joint. Each joint has unsigned x/y on a 192 × 240 display and a little-endian 16-bit world-space error in tenths of a millimeter. Missing joints use x = 255 and are not drawn. Frames without a reference display “No GT”.
 - The builder splits those source bundles into individual previews. For each byte it stores the difference from the previous frame modulo 256 (the first frame is unchanged), then groups x, y, low error and high error bytes into four planes before base64 encoding. This improves gzip compression without dropping frames or changing poses. `setLoop` in `site.js` reverses the transform.
@@ -26,6 +27,6 @@ Playback and background preloading pause when the user pauses previews, a dialog
 - The real clips in `assets/eyes/` repack the two redacted 448 × 336 crops from the released MP4s. Detailed sheets hold up to 60 pairs (192 × 144 per eye, six pairs per row); `-mini.webp` contains the full timeline (32 × 24 per eye, 24 pairs per row). During loading a first-frame pair per clip is labeled "Still" (embedded `posters.webp`, one row per real clip in library order). No raw camera or sensor files are served.
 - The gallery contains 31 edited real-world clips, 10 BEAT2 gesture clips and 10 AMASS motion clips. Only the clip list from `assets/library.js` is embedded, not the score tables.
 - Compare mode draws the reference, CoMoRe, an optional baseline and (on real clips) both PICO views from one decoded frame. Full grid shows the original video, including the frame metrics omitted from narrow-screen crops. Update crop coordinates and baseline order in `site.js` if this layout changes. The real clips omit intervals with unavailable predictions. Evaluation tables are not calculated from edited video.
-- The PDF, diagrams, overview video and 3D viewer assets remain in the repository but are not linked from the gallery. Space Grotesk and Inter are self-hosted; their respective license texts are in `assets/` alongside the fonts.
+- The PDF, overview video and 3D viewer assets remain in the repository but are not linked from the gallery. Space Grotesk and Inter are self-hosted; their respective license texts are in `assets/` alongside the fonts.
 
 The website presents visualizations and reported comparisons, not training code, a sensor dataset, or a live motion-capture service.

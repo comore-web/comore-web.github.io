@@ -511,6 +511,30 @@
   for(const type of ['loadeddata','play','pause','seeked','loadedmetadata']) clip.addEventListener(type,refresh);
   clip.ontimeupdate=sync;
   document.addEventListener('visibilitychange',refresh);
+
+  const diagram=$('#diagram-view'), image=diagram.querySelector('img');
+  const viewport=diagram.querySelector('.diagram-scroll'), size=$('#diagram-size');
+  function showActual(actual){
+    viewport.classList.toggle('actual',actual);
+    size.textContent=actual?'Fit to screen':'Actual size';
+    viewport.scrollTo(0,0);
+  }
+  size.onclick=()=>showActual(!viewport.classList.contains('actual'));
+  for(const link of document.querySelectorAll('.diagram')){
+    link.setAttribute('aria-haspopup','dialog');
+    link.onclick=e=>{
+      if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const source=link.querySelector('img');
+      $('#diagram-title').textContent=link.closest('section').querySelector('h2').textContent;
+      image.alt=source.alt;
+      image.src=link.href;
+      diagram.showModal();
+      showActual(window.innerWidth<900);
+      size.hidden=+source.getAttribute('width')<=window.innerWidth*.96-24 && +source.getAttribute('height')<=window.innerHeight*.95-80;
+      schedule();
+    };
+  }
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
   for(const d of document.querySelectorAll('dialog')) {
     d.onclick=e=>{

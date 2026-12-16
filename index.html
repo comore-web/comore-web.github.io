@@ -115,10 +115,28 @@ nav{gap:.65rem;justify-content:center;flex-wrap:wrap;margin-top:1.35rem;font-siz
 .demos svg{display:block;width:100%;height:auto;overflow:hidden}
 figcaption{font-size:1.08rem;letter-spacing:-.018em;line-height:1.6;margin-top:16px;color:#414b60;text-wrap:balance}
 figcaption strong{font-weight:700;color:var(--ink)}
+.system{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.775fr);gap:clamp(1.5rem,3vw,3rem);margin-top:clamp(2.25rem,3.5vw,3.5rem)}
+.system h2{display:flex;align-items:center;min-height:38px}
+.system p{margin-top:.85rem;color:#414b60;line-height:1.6;text-wrap:pretty}
+.system strong{font-weight:620;color:var(--ink)}
+#hardware strong{color:var(--blue);white-space:nowrap}
+.diagram{position:relative;display:block;cursor:zoom-in;border-top:1px solid var(--line);margin-top:.6rem;padding-top:1rem}
+.diagram img{display:block;width:100%;height:auto;margin:auto}
+#hardware img{max-width:647px}
+.enlarge{position:absolute;right:0;bottom:calc(100% + .6rem);width:38px;height:38px;padding:9px;border-radius:8px;color:var(--muted)}
+.diagram:is(:hover,:focus-visible) .enlarge{background:#edf2ff;color:var(--blue)}
+#diagram-view{background:white;color:var(--ink);width:fit-content;max-width:96vw;padding:.75rem}
+.diagram-head{display:flex;align-items:center;gap:.5rem;padding:0 0 .65rem .35rem}
+.diagram-head h3{margin-right:auto;font-size:1.2rem}
+.diagram-head button:hover{background:#edf2ff}
+#diagram-size{font-size:.9rem;font-weight:550;color:var(--blue);padding:.4rem .6rem;border-radius:6px}
+.diagram-scroll{overflow:auto;max-height:calc(95dvh - 5rem);overscroll-behavior:contain}
+.diagram-scroll img{display:block;max-width:100%;max-height:calc(95dvh - 5rem);margin:auto}
+.diagram-scroll.actual img{max-width:none;max-height:none}
 #explorer{padding-block:clamp(34px,3.1vw,54px) 48px}
 .gallery-top,.gallery-meta,.legend,.legend span,.search{display:flex;align-items:center}
 .gallery-top{gap:2.4rem;border-bottom:1px solid var(--line);padding-bottom:.85rem}
-.gallery-top h2{font:650 clamp(1.5rem,2vw,2rem)/1.2 Inter,Arial,sans-serif;letter-spacing:-.045em}
+.system h2,.gallery-top h2{font:650 clamp(1.5rem,2vw,2rem)/1.2 Inter,Arial,sans-serif;letter-spacing:-.045em}
 #collections{padding:0;gap:1.4rem;background:none}
 #collections button{padding:.4rem 0;position:relative;font-weight:500;background:none;border-radius:0}
 #collections button:is([aria-pressed=true],:hover){color:var(--blue)}
@@ -181,6 +199,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
   .search{width:11.5rem}
 }
 @media(max-width:900px){
+  .system{grid-template-columns:minmax(0,1fr)}
   .gallery-top{flex-wrap:wrap;justify-content:space-between;gap:1rem}
   #collections{order:3}
   .methods{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -239,7 +258,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
   nav{gap:6px}
   .btn{padding:0 9px;gap:5px}
   .authors{gap:10px;font-size:.9rem}
-  .gallery-top h2{font-size:1.28rem}
+  .system h2,.gallery-top h2{font-size:1.28rem}
   #collections button span{margin-left:.2rem}
   #collections svg{width:1.28em;height:1.28em;margin-right:.28em}
   .gallery-top{gap:.68rem}
@@ -324,6 +343,26 @@ figcaption strong{font-weight:700;color:var(--ink)}
       </div>
       <figcaption>CoMoRe, a <strong>Co</strong>mplementary <strong>Mo</strong>tion <strong>Re</strong>construction framework using five IMUs and head tracking.</figcaption>
     </figure>
+    <div class="wrap system">
+      <section id="hardware" aria-labelledby="hardware-title">
+        <h2 id="hardware-title">Hardware</h2>
+        <a class="diagram" href="assets/wearable_setup.png" aria-label="Enlarge the wearable setup" title="Enlarge hardware photo">
+          <svg class="enlarge" aria-hidden="true"><use href="#icon-expand"/></svg>
+          <img width="647" height="434" decoding="async" loading="lazy" src="assets/wearable_setup.png"
+               alt="A participant wearing a PICO 4 Ultra Enterprise headset and five WT901PWIFI sensors. A close-up shows the marker, IMU and strap.">
+        </a>
+        <p>Each strap holds an IMU and a visual marker. Five IMUs (<strong>US$89 total</strong>) track waist, wrist and ankle motion. A PICO headset tracks head pose.</p>
+      </section>
+      <section id="pipeline" aria-labelledby="pipeline-title">
+        <h2 id="pipeline-title">Pipeline</h2>
+        <a class="diagram" href="assets/pipeline_6.png" aria-label="Enlarge the reconstruction pipeline" title="Enlarge pipeline">
+          <svg class="enlarge" aria-hidden="true"><use href="#icon-expand"/></svg>
+          <img width="1891" height="715" decoding="async" loading="lazy" src="assets/pipeline_6.png"
+               alt="Motion TCN and conditional diffusion estimate poses independently. A weight network compares them in the head frame. The decoder blends bone directions and shared branch rotations, then anchors the skeleton at the head.">
+        </a>
+        <p>A <strong>Motion TCN</strong> predicts poses directly, while <strong>conditional diffusion</strong> denoises a motion sequence over 30 steps. CoMoRe blends these estimates offline, adjusting the weights for each body segment over time. The 22-joint skeleton preserves bone lengths and branch angles.</p>
+      </section>
+    </div>
     <section class="wrap band" id="explorer" aria-labelledby="gallery-title">
       <div class="tools">
       <div class="gallery-top">
@@ -399,6 +438,14 @@ figcaption strong{font-weight:700;color:var(--ink)}
       <p id="empty" hidden>No matching motions. <button id="clear-search">Clear search</button></p>
     </section>
   </main>
+  <dialog id="diagram-view" aria-labelledby="diagram-title">
+    <div class="diagram-head">
+      <h3 id="diagram-title"></h3>
+      <button type="button" id="diagram-size">Actual size</button>
+      <button type="button" class="plain" data-close aria-label="Close diagram"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div class="diagram-scroll" tabindex="0" role="region" aria-labelledby="diagram-title"><img alt=""></div>
+  </dialog>
   <dialog id="comparison" aria-labelledby="clip-name">
     <div class="watch">
       <div class="watch-head">
@@ -959,6 +1006,30 @@ const PREVIEW = {"parents":[-1,0,1,2,3,0,5,6,7,0,9,10,11,12,11,14,15,16,11,18,19
   for(const type of ['loadeddata','play','pause','seeked','loadedmetadata']) clip.addEventListener(type,refresh);
   clip.ontimeupdate=sync;
   document.addEventListener('visibilitychange',refresh);
+
+  const diagram=$('#diagram-view'), image=diagram.querySelector('img');
+  const viewport=diagram.querySelector('.diagram-scroll'), size=$('#diagram-size');
+  function showActual(actual){
+    viewport.classList.toggle('actual',actual);
+    size.textContent=actual?'Fit to screen':'Actual size';
+    viewport.scrollTo(0,0);
+  }
+  size.onclick=()=>showActual(!viewport.classList.contains('actual'));
+  for(const link of document.querySelectorAll('.diagram')){
+    link.setAttribute('aria-haspopup','dialog');
+    link.onclick=e=>{
+      if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const source=link.querySelector('img');
+      $('#diagram-title').textContent=link.closest('section').querySelector('h2').textContent;
+      image.alt=source.alt;
+      image.src=link.href;
+      diagram.showModal();
+      showActual(window.innerWidth<900);
+      size.hidden=+source.getAttribute('width')<=window.innerWidth*.96-24 && +source.getAttribute('height')<=window.innerHeight*.95-80;
+      schedule();
+    };
+  }
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
   for(const d of document.querySelectorAll('dialog')) {
     d.onclick=e=>{
