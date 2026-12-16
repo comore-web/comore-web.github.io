@@ -516,7 +516,7 @@
   const diagram=$('#diagram-view'), image=diagram.querySelector('img');
   const viewport=diagram.querySelector('.diagram-scroll'), size=$('#diagram-size');
   const pipeline=$('#pipeline .diagram-art'), signals=pipeline.querySelector('.signals');
-  const flowButton=$('#pipeline .flow-control');
+  const flowButton=diagram.querySelector('.flow-control');
   const canAnimate=typeof signals.pauseAnimations==='function';
   let flowPlaying=!lessMotion.matches, inView=true;
   function updateFlow(){
@@ -526,18 +526,17 @@
       inView && !pipeline.closest('.flipped') && !$('dialog[open]') && pipeline.querySelector('img').complete;
     if(flowPlaying && visible && !document.hidden) signals.unpauseAnimations();
     else signals.pauseAnimations();
-    const label=flowPlaying?'Pause flow':'Play flow';
+    const label=flowPlaying?'Pause animation':'Play animation';
     flowButton.querySelector('use').setAttribute('href',flowPlaying?'#pause':'#play');
-    flowButton.querySelector('span').textContent=label;
+    flowButton.hidden=!expanded;
+    flowButton.title=label;
     flowButton.setAttribute('aria-label',label);
   }
-  // Use a single SVG clock and control in both the inline and enlarged views.
+  // Preserve the SVG clock between the card and the enlarged view.
   function moveFlow(expand){
     if(!canAnimate)return;
     const time=signals.getCurrentTime();
     (expand?image.parentElement:pipeline).append(signals);
-    if(expand)size.before(flowButton);
-    else $('#pipeline .diagram').before(flowButton);
     signals.setCurrentTime(time);
     updateFlow();
   }
@@ -545,7 +544,6 @@
     signals.pauseAnimations();
     signals.setCurrentTime(0);
     signals.removeAttribute('hidden');
-    flowButton.hidden=false;
     flowButton.onclick=()=>{flowPlaying=!flowPlaying;updateFlow();};
     lessMotion.addEventListener('change',e=>{flowPlaying=!e.matches;updateFlow();});
     if('IntersectionObserver' in window){
