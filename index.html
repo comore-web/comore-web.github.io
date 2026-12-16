@@ -115,24 +115,38 @@ nav{gap:.65rem;justify-content:center;flex-wrap:wrap;margin-top:1.35rem;font-siz
 .demos svg{display:block;width:100%;height:auto;overflow:hidden}
 figcaption{font-size:1.08rem;letter-spacing:-.018em;line-height:1.6;margin-top:16px;color:#414b60;text-wrap:balance}
 figcaption strong{font-weight:700;color:var(--ink)}
-/* Match the two photographs' heights, then give the wide diagram its own row. */
-.system{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr);gap:clamp(1.5rem,2.4vw,2.25rem);margin-top:clamp(2.25rem,3.5vw,3.5rem)}
-.system h2{display:flex;align-items:center;min-height:38px}
-.system p{margin-top:.85rem;color:#414b60;line-height:1.6;text-wrap:pretty}
+/* Proportional columns keep the two photos and the wider pipeline at the same scale. */
+.system{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr) minmax(0,1.71fr);gap:clamp(.8rem,1.4vw,1.25rem);margin-top:clamp(2rem,3vw,3rem)}
+.system section{--pad:clamp(.75rem,1.2vw,1rem);position:relative;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr);background:white;padding:0 var(--pad);border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 12px #11275508;perspective:1100px;scroll-snap-align:start;transition:border-color .2s,box-shadow .2s}
+.card-head{gap:.35rem;height:3.5rem;margin-right:-.5rem}
+.card-head h2{margin-right:auto;font:640 clamp(1.2rem,1.65vw,1.48rem)/1.2 Inter,Arial,sans-serif;letter-spacing:-.04em}
+.card-head .diagram,.card-head .flow-control{position:relative;z-index:2}
+.card-head .diagram{color:var(--muted);cursor:zoom-in}
+.card-head .diagram:hover{background:#edf2ff;color:var(--blue)}
+.card-front{display:grid;align-content:center;grid-template-columns:minmax(0,1fr)}
+.card-front img{display:block;width:100%;height:auto}
+.card-back{align-content:center;padding:.75rem;color:#314363;line-height:1.55;text-wrap:pretty;background:#f2f6ff;border-radius:9px}
+.flippable .card-faces{display:grid;grid-template-columns:minmax(0,1fr);transform-style:preserve-3d;transition:transform .5s cubic-bezier(.25,.7,.25,1)}
+.flippable .card-faces>*{grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.flippable .card-back,.flipped .card-faces{transform:rotateY(180deg)}
+.flipped .flow-control{visibility:hidden}
+.flip,.flip-label{display:flex;align-items:center;gap:.32rem}
+.flip{justify-content:space-between;min-height:3rem;width:100%;color:var(--muted);text-align:left;line-height:1.3;font-size:.875rem;letter-spacing:-.012em}
+.flip-label{font-weight:560;color:var(--blue)}
+.flip::after{content:"";position:absolute;inset:0;z-index:1;border-radius:15px}
+.flip:focus-visible{outline:none}
+.flip:focus-visible::after{outline:3px solid #4583ff;outline-offset:2px}
+.system section:has(.flip:is(:hover,:focus-visible)){border-color:#aebfee;box-shadow:0 5px 18px #25478914}
 .system strong{font-weight:620;color:var(--ink)}
-#hardware strong{color:var(--blue);white-space:nowrap}
-#pipeline{grid-column:1/-1}
-.pipeline-head,.citation-head{justify-content:space-between;gap:.8rem}
-.pipeline-head{padding-right:3.1rem}
+#hardware .flip strong{color:var(--ink);white-space:nowrap}
+.citation-head{justify-content:space-between;gap:.8rem}
 .flow-control,#copy-bib{gap:.4rem;color:var(--blue);font-weight:550;font-size:.93rem;padding:.42rem .65rem;border-radius:7px;white-space:nowrap}
 .flow-control:hover,#copy-bib:hover{background:#edf2ff}
 .diagram-art{display:block;position:relative}
 .signals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:none}
-.diagram{position:relative;display:block;cursor:zoom-in;border-top:1px solid var(--line);margin-top:.6rem;padding-top:1rem}
-.diagram img{display:block;width:100%;height:auto;margin:auto}
-#hardware img{max-width:647px}
-.enlarge{position:absolute;right:0;bottom:calc(100% + .6rem);width:38px;height:38px;padding:9px;border-radius:8px;color:var(--muted)}
-.diagram:is(:hover,:focus-visible) .enlarge{background:#edf2ff;color:var(--blue)}
+#pipeline .signals .halo{r:19px}
+#pipeline .signals .pulse{r:11px;stroke-width:3px}
+#pipeline .signals path{stroke-width:7px}
 #diagram-view{background:white;color:var(--ink);width:fit-content;max-width:96vw;padding:.75rem}
 .diagram-head{display:flex;align-items:center;gap:.5rem;padding:0 0 .65rem .35rem}
 .diagram-head h3{margin-right:auto;font-size:1.2rem}
@@ -149,7 +163,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
 #explorer{padding-block:clamp(34px,3.1vw,54px) 48px}
 .gallery-top,.gallery-meta,.legend,.legend span,.search{display:flex;align-items:center}
 .gallery-top{gap:2.4rem;border-bottom:1px solid var(--line);padding-bottom:.85rem}
-.system h2,.gallery-top h2,#citation h2{font:650 clamp(1.5rem,2vw,2rem)/1.2 Inter,Arial,sans-serif;letter-spacing:-.045em}
+.gallery-top h2,#citation h2{font:650 clamp(1.5rem,2vw,2rem)/1.2 Inter,Arial,sans-serif;letter-spacing:-.045em}
 #collections{padding:0;gap:1.4rem;background:none}
 #collections button{padding:.4rem 0;position:relative;font-weight:500;background:none;border-radius:0}
 #collections button:is([aria-pressed=true],:hover){color:var(--blue)}
@@ -211,6 +225,10 @@ figcaption strong{font-weight:700;color:var(--ink)}
   #collections{gap:1rem}
   .search{width:11.5rem}
 }
+@media(max-width:999px){
+  .system{width:100%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scroll-padding-inline:var(--inset);padding:.5rem var(--inset) .9rem;grid-template-columns:min(86%,19rem) min(86%,19.5rem) min(90%,32rem);scrollbar-width:thin}
+  .system section{scroll-snap-stop:always}
+}
 @media(max-width:900px) and (orientation:portrait){
   /* Keep the standing pose in view while the scale diagram is one swipe away. */
   .diagram-scroll.actual .diagram-art{max-width:210%}
@@ -228,7 +246,6 @@ figcaption strong{font-weight:700;color:var(--ink)}
   #collections{justify-content:space-between}
 }
 @media(max-width:720px){
-  .system{grid-template-columns:minmax(0,1fr)}
   .with-stereo:not(.full) .focus,.with-stereo.pair:not(.full) .focus{grid-template-columns:1fr;align-content:center;gap:4%;padding:3% 2% 13%}
   .with-stereo .eyes{grid-template-columns:1fr 1fr;gap:5px}
   .with-stereo:not(.full) .screen{aspect-ratio:1}
@@ -276,7 +293,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
   nav{gap:6px}
   .btn{padding:0 9px;gap:5px}
   .authors{gap:10px;font-size:.9rem}
-  .system h2,.gallery-top h2,#citation h2{font-size:1.28rem}
+  .gallery-top h2,#citation h2{font-size:1.28rem}
   .flow-control,#copy-bib{font-size:.875rem;padding-inline:.35rem}
   #collections button span{margin-left:.2rem}
   #collections svg{width:1.28em;height:1.28em;margin-right:.28em}
@@ -323,6 +340,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
     <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" stroke-width="2"/></symbol>
     <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
     <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+    <symbol id="flip" viewBox="0 0 24 24"><path d="M12 2v20" stroke-dasharray="2 3"/><path d="M8 5 3 7v10l5 2zM16 5l5 2v10l-5 2z"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
@@ -366,50 +384,73 @@ figcaption strong{font-weight:700;color:var(--ink)}
       </div>
       <figcaption>CoMoRe, a <strong>Co</strong>mplementary <strong>Mo</strong>tion <strong>Re</strong>construction framework using five IMUs and head tracking.</figcaption>
     </figure>
-    <div class="wrap system">
+    <div class="wrap system" role="group" aria-label="Hardware, calibration and reconstruction">
       <section id="hardware" aria-labelledby="hardware-title">
-        <h2 id="hardware-title">Hardware</h2>
-        <a class="diagram" href="assets/wearable_setup.png" aria-label="Enlarge the wearable setup" title="Enlarge hardware photo">
-          <svg class="enlarge" aria-hidden="true"><use href="#icon-expand"/></svg>
-          <img width="647" height="434" decoding="async" loading="lazy" src="assets/wearable_setup.png"
-               alt="A participant wearing a PICO 4 Ultra Enterprise headset and five WT901PWIFI sensors. A close-up shows the marker, IMU and strap.">
-        </a>
-        <p>Five IMUs (<strong>US$89 total</strong>) track motion at the waist, wrists and ankles. Each strap carries an AprilTag. A PICO headset tracks head pose.</p>
+        <div class="card-head row">
+          <h2 id="hardware-title">Hardware</h2>
+          <a class="diagram plain" href="assets/wearable_setup.png" aria-label="Enlarge the wearable setup" title="Enlarge hardware photo">
+            <svg aria-hidden="true"><use href="#icon-expand"/></svg>
+          </a>
+        </div>
+        <div class="card-faces">
+          <div class="card-front">
+            <img width="647" height="434" decoding="async" loading="lazy" src="assets/wearable_setup.png"
+                 alt="A participant wearing a PICO 4 Ultra Enterprise headset and five WT901PWIFI sensors. A close-up shows the marker, IMU and strap.">
+          </div>
+          <p class="card-back" id="hardware-details">Five IMUs track the waist, wrists and ankles. Each strap carries an AprilTag. A <strong>PICO headset</strong> tracks head pose.</p>
+        </div>
+        <button class="flip" type="button" aria-controls="hardware-details" hidden>
+          <span>5 IMUs · <strong>US$89 total</strong></span>
+          <span class="flip-label"><svg aria-hidden="true"><use href="#flip"/></svg><span>Details</span></span>
+        </button>
       </section>
       <section id="calibration" aria-labelledby="calibration-title">
-        <h2 id="calibration-title">Calibration</h2>
-        <a class="diagram" href="assets/marker_length_estimation.webp" aria-label="Enlarge the skeleton calibration example" title="Enlarge skeleton calibration">
-          <svg class="enlarge" aria-hidden="true"><use href="#icon-expand"/></svg>
-          <img width="2193" height="1428" decoding="async" loading="lazy" src="assets/marker_length_estimation.webp"
-               alt="A standing participant with a skeleton overlay. Markers at the waist and ankles provide a reference plane for the scaled skeleton on the right, including the head and neck.">
-        </a>
-        <p><strong>RTMPose</strong> locates joints in a standing photo, including the head and neck. The known size of the <strong>AprilTags</strong> sets the scale for estimating bone lengths.</p>
+        <div class="card-head row">
+          <h2 id="calibration-title">Calibration</h2>
+          <a class="diagram plain" href="assets/marker_length_estimation.webp" aria-label="Enlarge the skeleton calibration example" title="Enlarge skeleton calibration">
+            <svg aria-hidden="true"><use href="#icon-expand"/></svg>
+          </a>
+        </div>
+        <div class="card-faces">
+          <div class="card-front">
+            <img width="2193" height="1428" decoding="async" loading="lazy" src="assets/marker_length_estimation.webp"
+                 alt="A standing participant with a skeleton overlay. Markers at the waist and ankles provide a reference plane for the scaled skeleton on the right, including the head and neck.">
+          </div>
+          <p class="card-back" id="calibration-details"><strong>RTMPose</strong> locates joints in a standing photo, including the head and neck. <strong>AprilTags</strong> provide the scale for estimating bone lengths.</p>
+        </div>
+        <button class="flip" type="button" aria-controls="calibration-details" hidden>
+          <span>Bone lengths</span>
+          <span class="flip-label"><svg aria-hidden="true"><use href="#flip"/></svg><span>Details</span></span>
+        </button>
       </section>
       <section id="pipeline" aria-labelledby="pipeline-title">
-        <div class="pipeline-head row">
+        <div class="card-head row">
           <h2 id="pipeline-title">Pipeline</h2>
           <button type="button" class="flow-control row" hidden><svg aria-hidden="true"><use href="#pause"/></svg><span>Pause flow</span></button>
+          <a class="diagram plain" href="assets/pipeline_6.png" aria-label="Enlarge the reconstruction pipeline" title="Enlarge pipeline">
+            <svg aria-hidden="true"><use href="#icon-expand"/></svg>
+          </a>
         </div>
-        <a class="diagram" href="assets/pipeline_6.png" aria-label="Enlarge the reconstruction pipeline" title="Enlarge pipeline">
-          <svg class="enlarge" aria-hidden="true"><use href="#icon-expand"/></svg>
-          <span class="diagram-art">
-            <img width="1891" height="715" decoding="async" loading="lazy" src="assets/pipeline_6.png"
-                 alt="Motion TCN and conditional diffusion estimate poses independently. A weight network compares them in the head frame. The decoder blends bone directions and shared branch rotations, then anchors the skeleton at the head.">
-            <svg class="signals" viewBox="0 0 1891 715" aria-hidden="true" hidden>
+        <div class="card-faces">
+          <div class="card-front">
+            <span class="diagram-art">
+              <img width="1891" height="715" decoding="async" loading="lazy" src="assets/pipeline_6.png"
+                   alt="Motion TCN and conditional diffusion estimate poses independently. A weight network compares them in the head frame. The decoder blends bone directions and shared branch rotations, then anchors the skeleton at the head.">
+              <svg class="signals" viewBox="0 0 1891 715" aria-hidden="true" hidden>
   <g fill="#007ebd" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.01;0.02;0.12;0.13;1" dur="6s" repeatCount="indefinite"/><path d="M184 261H209Q217 261 217 253V113Q217 104 226 104H253" fill="none" stroke="#007ebd" stroke-width="5" stroke-linecap="round" opacity=".65" pathLength="100" stroke-dasharray="6 110">
       <animate attributeName="stroke-dashoffset" values="6;6;-94;-94" keyTimes="0;0.01;0.13;1" dur="6s" repeatCount="indefinite"/>
     </path>
     <g>
       <animateMotion path="M184 261H209Q217 261 217 253V113Q217 104 226 104H253" keyPoints="0;0;1;1" keyTimes="0;0.01;0.13;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#e87700" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.02;0.03;0.09;0.1;1" dur="6s" repeatCount="indefinite"/>
     <g>
       <animateMotion path="M184 261H218Q225 261 225 268V313Q225 321 233 321H253" keyPoints="0;0;1;1" keyTimes="0;0.02;0.1;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#e87700" opacity="0">
@@ -418,56 +459,56 @@ figcaption strong{font-weight:700;color:var(--ink)}
     </path>
     <g>
       <animateMotion path="M184 261H209Q217 261 217 269V518Q217 527 226 527H254" keyPoints="0;0;1;1" keyTimes="0;0.03;0.18;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#007ebd" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.13;0.14;0.17;0.18;1" dur="6s" repeatCount="indefinite"/>
     <g>
       <animateMotion path="M409 105H439" keyPoints="0;0;1;1" keyTimes="0;0.13;0.18;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#007ebd" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.18;0.19;0.22;0.23;1" dur="6s" repeatCount="indefinite"/>
     <g>
       <animateMotion path="M512 105H553" keyPoints="0;0;1;1" keyTimes="0;0.18;0.23;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#007ebd" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.23;0.24;0.28;0.29;1" dur="6s" repeatCount="indefinite"/>
     <g>
       <animateMotion path="M651 104H713" keyPoints="0;0;1;1" keyTimes="0;0.23;0.29;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#e87700" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.11;0.12;0.17;0.18;1" dur="6s" repeatCount="indefinite"/>
     <g>
       <animateMotion path="M322 420V523" keyPoints="0;0;1;1" keyTimes="0;0.11;0.18;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#e87700" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.18;0.19;0.21;0.22;1" dur="6s" repeatCount="indefinite"/>
     <g>
       <animateMotion path="M347 554H366" keyPoints="0;0;1;1" keyTimes="0;0.18;0.22;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#e87700" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.22;0.23;0.25;0.26;1" dur="6s" repeatCount="indefinite"/>
     <g>
       <animateMotion path="M444 554H463" keyPoints="0;0;1;1" keyTimes="0;0.22;0.26;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#e87700" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.26;0.27;0.32;0.33;1" dur="6s" repeatCount="indefinite"/>
     <g>
       <animateMotion path="M548 554H686" keyPoints="0;0;1;1" keyTimes="0;0.26;0.33;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#007ebd" opacity="0">
@@ -476,7 +517,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
     </path>
     <g>
       <animateMotion path="M826 102H901Q908 102 908 109V128Q908 135 915 135H956" keyPoints="0;0;1;1" keyTimes="0;0.3;0.42;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#e87700" opacity="0">
@@ -485,7 +526,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
     </path>
     <g>
       <animateMotion path="M826 558H902Q907 558 907 553V184Q907 172 919 172H956" keyPoints="0;0;1;1" keyTimes="0;0.33;0.48;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#007ebd" opacity="0">
@@ -494,7 +535,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
     </path>
     <g>
       <animateMotion path="M826 102H854Q861 102 861 95V26Q861 17 870 17H1435Q1444 17 1444 26V67" keyPoints="0;0;1;1" keyTimes="0;0.3;0.76;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#e87700" opacity="0">
@@ -503,28 +544,28 @@ figcaption strong{font-weight:700;color:var(--ink)}
     </path>
     <g>
       <animateMotion path="M826 558H879Q889 558 889 548V41Q889 31 899 31H1475Q1485 31 1485 41V70" keyPoints="0;0;1;1" keyTimes="0;0.33;0.78;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#7733c2" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.48;0.49;0.52;0.53;1" dur="6s" repeatCount="indefinite"/>
     <g>
       <animateMotion path="M1125 254V286" keyPoints="0;0;1;1" keyTimes="0;0.48;0.53;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#7733c2" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.55;0.56;0.59;0.6;1" dur="6s" repeatCount="indefinite"/>
     <g>
       <animateMotion path="M1186 354H1211" keyPoints="0;0;1;1" keyTimes="0;0.55;0.6;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#7733c2" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6;0.61;0.67;0.68;1" dur="6s" repeatCount="indefinite"/>
     <g>
       <animateMotion path="M1243 386V446Q1243 456 1233 456H1141Q1132 456 1132 465V480" keyPoints="0;0;1;1" keyTimes="0;0.6;0.68;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#7733c2" opacity="0">
@@ -533,7 +574,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
     </path>
     <g>
       <animateMotion path="M1298 580H1336Q1343 580 1343 573V146Q1343 138 1351 138H1394" keyPoints="0;0;1;1" keyTimes="0;0.69;0.83;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#7733c2" opacity="0">
@@ -542,14 +583,14 @@ figcaption strong{font-weight:700;color:var(--ink)}
     </path>
     <g>
       <animateMotion path="M1298 580H1350Q1361 580 1361 591V642Q1361 653 1372 653H1401" keyPoints="0;0;1;1" keyTimes="0;0.69;0.83;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
 <g fill="#008571" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.83;0.84;0.86;0.87;1" dur="6s" repeatCount="indefinite"/>
     <g>
       <animateMotion path="M1620 370V386" keyPoints="0;0;1;1" keyTimes="0;0.83;0.87;1" calcMode="linear" dur="6s" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>
   <g fill="#008571" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.86;0.87;0.91;0.92;1" dur="6s" repeatCount="indefinite"/>
@@ -562,9 +603,14 @@ figcaption strong{font-weight:700;color:var(--ink)}
     <circle cx="1783" cy="414" r="20" opacity=".2"/><circle cx="1783" cy="414" r="9"/>
   </g>
 </svg>
-          </span>
-        </a>
-        <p>A <strong>Motion TCN</strong> predicts poses directly, while <strong>conditional diffusion</strong> denoises a motion sequence over 30 steps. CoMoRe blends these estimates offline, adjusting the weights for each body segment over time. The 22-joint skeleton preserves bone lengths and branch angles.</p>
+            </span>
+          </div>
+          <p class="card-back" id="pipeline-details">CoMoRe blends <strong>Motion TCN</strong> and <strong>diffusion</strong> predictions offline. Weights vary by body segment and time, while bone lengths and branch angles stay fixed.</p>
+        </div>
+        <button class="flip" type="button" aria-controls="pipeline-details" hidden>
+          <span>22 joints</span>
+          <span class="flip-label"><svg aria-hidden="true"><use href="#flip"/></svg><span>Details</span></span>
+        </button>
       </section>
     </div>
     <section class="wrap band" id="explorer" aria-labelledby="gallery-title">
@@ -1233,7 +1279,8 @@ const PREVIEW = {"parents":[-1,0,1,2,3,0,5,6,7,0,9,10,11,12,11,14,15,16,11,18,19
   function updateFlow(){
     if(!canAnimate)return;
     const expanded=diagram.contains(signals);
-    const visible=expanded ? diagram.open && image.complete : inView && !$('dialog[open]') && pipeline.querySelector('img').complete;
+    const visible=expanded ? diagram.open && image.complete :
+      inView && !pipeline.closest('.flipped') && !$('dialog[open]') && pipeline.querySelector('img').complete;
     if(flowPlaying && visible && !document.hidden) signals.unpauseAnimations();
     else signals.pauseAnimations();
     const label=flowPlaying?'Pause flow':'Play flow';
@@ -1247,7 +1294,7 @@ const PREVIEW = {"parents":[-1,0,1,2,3,0,5,6,7,0,9,10,11,12,11,14,15,16,11,18,19
     const time=signals.getCurrentTime();
     (expand?image.parentElement:pipeline).append(signals);
     if(expand)size.before(flowButton);
-    else $('.pipeline-head').append(flowButton);
+    else $('#pipeline .diagram').before(flowButton);
     signals.setCurrentTime(time);
     updateFlow();
   }
@@ -1276,6 +1323,26 @@ const PREVIEW = {"parents":[-1,0,1,2,3,0,5,6,7,0,9,10,11,12,11,14,15,16,11,18,19
     }
     updateFlow();
   }
+  // The header actions stay outside the rotating faces and keep their own focus.
+  for(const card of document.querySelectorAll('.system section')){
+    const button=card.querySelector('.flip'), label=button.querySelector('.flip-label span');
+    const front=card.querySelector('.card-front'), back=card.querySelector('.card-back');
+    const title=card.querySelector('h2').textContent;
+    function flip(showDetails){
+      card.classList.toggle('flipped',showDetails);
+      button.setAttribute('aria-expanded',String(showDetails));
+      label.textContent=showDetails?'Back':'Details';
+      button.setAttribute('aria-label',title+': '+button.firstElementChild.textContent+' — '+label.textContent);
+      front.setAttribute('aria-hidden',String(showDetails));
+      back.setAttribute('aria-hidden',String(!showDetails));
+      if(card.contains(pipeline))updateFlow();
+    }
+    button.onclick=()=>flip(!card.classList.contains('flipped'));
+    card.addEventListener('keydown',e=>{if(e.key==='Escape')flip(false);});
+    flip(false);
+    card.classList.add('flippable');
+    button.hidden=false;
+  }
   function showActual(actual){
     viewport.classList.toggle('actual',actual);
     size.textContent=actual?'Fit to screen':'Zoom in';
@@ -1287,8 +1354,8 @@ const PREVIEW = {"parents":[-1,0,1,2,3,0,5,6,7,0,9,10,11,12,11,14,15,16,11,18,19
     link.onclick=e=>{
       if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      const source=link.querySelector('img');
-      $('#diagram-title').textContent=link.closest('section').querySelector('h2').textContent;
+      const card=link.closest('section'), source=card.querySelector('.card-front img');
+      $('#diagram-title').textContent=card.querySelector('h2').textContent;
       image.alt=source.alt;
       image.src=link.href;
       diagram.showModal();

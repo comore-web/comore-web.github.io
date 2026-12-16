@@ -41,7 +41,7 @@ function packet([color,start,end,path]){
     ${fade(start,end)}${trail}
     <g>
       <animateMotion path="${path}" keyPoints="0;0;1;1" keyTimes="${times}" calcMode="linear" dur="${cycle}" repeatCount="indefinite"/>
-      <circle r="14" opacity=".24"/><circle r="7.5" stroke="white" stroke-width="2.4"/>
+      <circle class="halo" r="14" opacity=".24"/><circle class="pulse" r="7.5" stroke="white" stroke-width="2.4"/>
     </g>
   </g>`;
 }

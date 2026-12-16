@@ -522,7 +522,8 @@
   function updateFlow(){
     if(!canAnimate)return;
     const expanded=diagram.contains(signals);
-    const visible=expanded ? diagram.open && image.complete : inView && !$('dialog[open]') && pipeline.querySelector('img').complete;
+    const visible=expanded ? diagram.open && image.complete :
+      inView && !pipeline.closest('.flipped') && !$('dialog[open]') && pipeline.querySelector('img').complete;
     if(flowPlaying && visible && !document.hidden) signals.unpauseAnimations();
     else signals.pauseAnimations();
     const label=flowPlaying?'Pause flow':'Play flow';
@@ -536,7 +537,7 @@
     const time=signals.getCurrentTime();
     (expand?image.parentElement:pipeline).append(signals);
     if(expand)size.before(flowButton);
-    else $('.pipeline-head').append(flowButton);
+    else $('#pipeline .diagram').before(flowButton);
     signals.setCurrentTime(time);
     updateFlow();
   }
@@ -565,6 +566,26 @@
     }
     updateFlow();
   }
+  // The header actions stay outside the rotating faces and keep their own focus.
+  for(const card of document.querySelectorAll('.system section')){
+    const button=card.querySelector('.flip'), label=button.querySelector('.flip-label span');
+    const front=card.querySelector('.card-front'), back=card.querySelector('.card-back');
+    const title=card.querySelector('h2').textContent;
+    function flip(showDetails){
+      card.classList.toggle('flipped',showDetails);
+      button.setAttribute('aria-expanded',String(showDetails));
+      label.textContent=showDetails?'Back':'Details';
+      button.setAttribute('aria-label',title+': '+button.firstElementChild.textContent+' — '+label.textContent);
+      front.setAttribute('aria-hidden',String(showDetails));
+      back.setAttribute('aria-hidden',String(!showDetails));
+      if(card.contains(pipeline))updateFlow();
+    }
+    button.onclick=()=>flip(!card.classList.contains('flipped'));
+    card.addEventListener('keydown',e=>{if(e.key==='Escape')flip(false);});
+    flip(false);
+    card.classList.add('flippable');
+    button.hidden=false;
+  }
   function showActual(actual){
     viewport.classList.toggle('actual',actual);
     size.textContent=actual?'Fit to screen':'Zoom in';
@@ -576,8 +597,8 @@
     link.onclick=e=>{
       if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      const source=link.querySelector('img');
-      $('#diagram-title').textContent=link.closest('section').querySelector('h2').textContent;
+      const card=link.closest('section'), source=card.querySelector('.card-front img');
+      $('#diagram-title').textContent=card.querySelector('h2').textContent;
       image.alt=source.alt;
       image.src=link.href;
       diagram.showModal();

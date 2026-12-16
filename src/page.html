@@ -26,6 +26,7 @@
     <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" stroke-width="2"/></symbol>
     <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
     <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+    <symbol id="flip" viewBox="0 0 24 24"><path d="M12 2v20" stroke-dasharray="2 3"/><path d="M8 5 3 7v10l5 2zM16 5l5 2v10l-5 2z"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
@@ -69,39 +70,67 @@
       </div>
       <figcaption>CoMoRe, a <strong>Co</strong>mplementary <strong>Mo</strong>tion <strong>Re</strong>construction framework using five IMUs and head tracking.</figcaption>
     </figure>
-    <div class="wrap system">
+    <div class="wrap system" role="group" aria-label="Hardware, calibration and reconstruction">
       <section id="hardware" aria-labelledby="hardware-title">
-        <h2 id="hardware-title">Hardware</h2>
-        <a class="diagram" href="assets/wearable_setup.png" aria-label="Enlarge the wearable setup" title="Enlarge hardware photo">
-          <svg class="enlarge" aria-hidden="true"><use href="#icon-expand"/></svg>
-          <img width="647" height="434" decoding="async" loading="lazy" src="assets/wearable_setup.png"
-               alt="A participant wearing a PICO 4 Ultra Enterprise headset and five WT901PWIFI sensors. A close-up shows the marker, IMU and strap.">
-        </a>
-        <p>Five IMUs (<strong>US$89 total</strong>) track motion at the waist, wrists and ankles. Each strap carries an AprilTag. A PICO headset tracks head pose.</p>
+        <div class="card-head row">
+          <h2 id="hardware-title">Hardware</h2>
+          <a class="diagram plain" href="assets/wearable_setup.png" aria-label="Enlarge the wearable setup" title="Enlarge hardware photo">
+            <svg aria-hidden="true"><use href="#icon-expand"/></svg>
+          </a>
+        </div>
+        <div class="card-faces">
+          <div class="card-front">
+            <img width="647" height="434" decoding="async" loading="lazy" src="assets/wearable_setup.png"
+                 alt="A participant wearing a PICO 4 Ultra Enterprise headset and five WT901PWIFI sensors. A close-up shows the marker, IMU and strap.">
+          </div>
+          <p class="card-back" id="hardware-details">Five IMUs track the waist, wrists and ankles. Each strap carries an AprilTag. A <strong>PICO headset</strong> tracks head pose.</p>
+        </div>
+        <button class="flip" type="button" aria-controls="hardware-details" hidden>
+          <span>5 IMUs · <strong>US$89 total</strong></span>
+          <span class="flip-label"><svg aria-hidden="true"><use href="#flip"/></svg><span>Details</span></span>
+        </button>
       </section>
       <section id="calibration" aria-labelledby="calibration-title">
-        <h2 id="calibration-title">Calibration</h2>
-        <a class="diagram" href="assets/marker_length_estimation.webp" aria-label="Enlarge the skeleton calibration example" title="Enlarge skeleton calibration">
-          <svg class="enlarge" aria-hidden="true"><use href="#icon-expand"/></svg>
-          <img width="2193" height="1428" decoding="async" loading="lazy" src="assets/marker_length_estimation.webp"
-               alt="A standing participant with a skeleton overlay. Markers at the waist and ankles provide a reference plane for the scaled skeleton on the right, including the head and neck.">
-        </a>
-        <p><strong>RTMPose</strong> locates joints in a standing photo, including the head and neck. The known size of the <strong>AprilTags</strong> sets the scale for estimating bone lengths.</p>
+        <div class="card-head row">
+          <h2 id="calibration-title">Calibration</h2>
+          <a class="diagram plain" href="assets/marker_length_estimation.webp" aria-label="Enlarge the skeleton calibration example" title="Enlarge skeleton calibration">
+            <svg aria-hidden="true"><use href="#icon-expand"/></svg>
+          </a>
+        </div>
+        <div class="card-faces">
+          <div class="card-front">
+            <img width="2193" height="1428" decoding="async" loading="lazy" src="assets/marker_length_estimation.webp"
+                 alt="A standing participant with a skeleton overlay. Markers at the waist and ankles provide a reference plane for the scaled skeleton on the right, including the head and neck.">
+          </div>
+          <p class="card-back" id="calibration-details"><strong>RTMPose</strong> locates joints in a standing photo, including the head and neck. <strong>AprilTags</strong> provide the scale for estimating bone lengths.</p>
+        </div>
+        <button class="flip" type="button" aria-controls="calibration-details" hidden>
+          <span>Bone lengths</span>
+          <span class="flip-label"><svg aria-hidden="true"><use href="#flip"/></svg><span>Details</span></span>
+        </button>
       </section>
       <section id="pipeline" aria-labelledby="pipeline-title">
-        <div class="pipeline-head row">
+        <div class="card-head row">
           <h2 id="pipeline-title">Pipeline</h2>
           <button type="button" class="flow-control row" hidden><svg aria-hidden="true"><use href="#pause"/></svg><span>Pause flow</span></button>
+          <a class="diagram plain" href="assets/pipeline_6.png" aria-label="Enlarge the reconstruction pipeline" title="Enlarge pipeline">
+            <svg aria-hidden="true"><use href="#icon-expand"/></svg>
+          </a>
         </div>
-        <a class="diagram" href="assets/pipeline_6.png" aria-label="Enlarge the reconstruction pipeline" title="Enlarge pipeline">
-          <svg class="enlarge" aria-hidden="true"><use href="#icon-expand"/></svg>
-          <span class="diagram-art">
-            <img width="1891" height="715" decoding="async" loading="lazy" src="assets/pipeline_6.png"
-                 alt="Motion TCN and conditional diffusion estimate poses independently. A weight network compares them in the head frame. The decoder blends bone directions and shared branch rotations, then anchors the skeleton at the head.">
-            {{FLOW}}
-          </span>
-        </a>
-        <p>A <strong>Motion TCN</strong> predicts poses directly, while <strong>conditional diffusion</strong> denoises a motion sequence over 30 steps. CoMoRe blends these estimates offline, adjusting the weights for each body segment over time. The 22-joint skeleton preserves bone lengths and branch angles.</p>
+        <div class="card-faces">
+          <div class="card-front">
+            <span class="diagram-art">
+              <img width="1891" height="715" decoding="async" loading="lazy" src="assets/pipeline_6.png"
+                   alt="Motion TCN and conditional diffusion estimate poses independently. A weight network compares them in the head frame. The decoder blends bone directions and shared branch rotations, then anchors the skeleton at the head.">
+              {{FLOW}}
+            </span>
+          </div>
+          <p class="card-back" id="pipeline-details">CoMoRe blends <strong>Motion TCN</strong> and <strong>diffusion</strong> predictions offline. Weights vary by body segment and time, while bone lengths and branch angles stay fixed.</p>
+        </div>
+        <button class="flip" type="button" aria-controls="pipeline-details" hidden>
+          <span>22 joints</span>
+          <span class="flip-label"><svg aria-hidden="true"><use href="#flip"/></svg><span>Details</span></span>
+        </button>
       </section>
     </div>
     <section class="wrap band" id="explorer" aria-labelledby="gallery-title">
