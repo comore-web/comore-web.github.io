@@ -115,14 +115,17 @@ figcaption{font-size:1.08rem;letter-spacing:-.018em;line-height:1.6;margin-top:1
 figcaption strong{font-weight:700;color:var(--ink)}
 /* Proportional columns keep the two photos and the wider pipeline at the same scale. */
 .system{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr) minmax(0,1.71fr);gap:clamp(.8rem,1.4vw,1.25rem);margin-top:clamp(2.75rem,4vw,3.5rem)}
-.system section{
+.system section,#results{
   --pad:clamp(.75rem,1.2vw,1rem);
-  position:relative;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr);
-  padding:0 var(--pad);border:1px solid transparent;border-radius:16px;
+  border:1px solid transparent;border-radius:16px;
   background:linear-gradient(white,white) padding-box,
     linear-gradient(125deg,#5fcaf6,#839aff 19%,#d5e4ff 39%,#b59afa 63%,#83b4ff 78%,#52ceed) border-box;
   background-size:100% 100%,145% 145%;background-repeat:no-repeat;
   box-shadow:-6px 9px 24px -13px #42aff95c,7px 10px 24px -13px #8964ed57,0 2px 5px #24499608;
+}
+.system section{
+  position:relative;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr);
+  padding:0 var(--pad);
   perspective:1100px;scroll-snap-align:start;transition:background-position .45s,box-shadow .25s;
 }
 .system section:is(:hover,:focus-within,.flipped){
@@ -169,12 +172,13 @@ figcaption strong{font-weight:700;color:var(--ink)}
 #citation{padding-bottom:clamp(2rem,5vw,5rem)}
 #citation pre{margin:1rem 0 0;background:#f5f7fa;color:#24334c;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:9px;padding:clamp(.9rem,2vw,1.5rem);font:.94rem/1.7 ui-monospace,Consolas,monospace}
 #bibtex{font:inherit}
-#results{padding-top:clamp(3rem,4.5vw,4rem)}
+#results{margin-top:clamp(3rem,4.5vw,4rem)}
+#results .gallery-top{padding:1rem var(--pad) .85rem}
 #explorer{padding-top:clamp(3.25rem,5.4vw,4.75rem);padding-bottom:48px}
 .gallery-top,.gallery-meta,.legend,.legend span,.search{display:flex;align-items:center}
 .gallery-top{gap:2.4rem;border-bottom:1px solid var(--line);padding-bottom:.85rem}
 .gallery-top h2,#citation h2{font:650 clamp(1.5rem,2vw,2rem)/1.2 Inter,Arial,sans-serif;letter-spacing:-.045em}
-.card-head h2,#diagram-title,.gallery-top h2{color:#5c73b8;font-weight:600}
+.card-head h2,#diagram-title,.gallery-top h2{color:#5578f1;font-weight:600}
 .dataset-tabs{display:flex;align-items:center;gap:1.4rem;font-size:.9375rem}
 .dataset-tabs button{display:flex;align-items:center;justify-content:center;padding:.4rem 0;position:relative;font-weight:500;white-space:nowrap;color:#4c5a72}
 .dataset-tabs svg{width:1.38em;height:1.38em;margin-right:.42em}
@@ -184,12 +188,12 @@ figcaption strong{font-weight:700;color:var(--ink)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .result-metric{margin-left:auto;color:#40516d;font-size:.94rem;font-weight:530;white-space:nowrap}
 .result-metric span:last-child{color:var(--muted);font-weight:400}
-.score-scroll{position:relative;overflow:auto;margin-top:1rem;border:1px solid #dce5f8;border-radius:13px;scrollbar-width:thin;scrollbar-color:#bbc9eb #f6f8ff}
-.score-scroll:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.score-scroll{position:relative;overflow:auto;scrollbar-width:thin;scrollbar-color:#bbc9eb #f6f8ff}
+.score-scroll:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
 .score-scroll table{width:100%;border-spacing:0;text-align:center;font-size:.94rem;line-height:1.3;font-variant-numeric:tabular-nums;color:#354664}
 .score-scroll :is(th,td){padding:.43rem .28rem;white-space:nowrap}
 .score-scroll th{font-weight:570}
-.score-scroll th:first-child{position:sticky;left:0;z-index:1;text-align:left;padding-inline:1.1rem;box-shadow:1px 0 #e1e8f5;width:12rem}
+.score-scroll th:first-child{position:sticky;left:0;z-index:1;text-align:left;padding-inline:var(--pad);box-shadow:1px 0 #e1e8f5;width:12rem}
 .score-scroll thead th{background:#f3f6fe;color:#40547d;font-size:.9rem;height:3.75rem}
 .score-scroll small{display:block;color:var(--muted);font-size:.8rem;font-weight:430;margin-top:.12rem}
 .score-scroll tbody :is(th,td){background:#fff;border-top:1px solid #edf1f8}
@@ -203,7 +207,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
 .rank-2{color:#345bb4;background:#e0eaff;font-weight:600}
 .rank-3{color:#885914;background:#fff0cc;font-weight:550}
 .result-foot,.rank-key{display:flex;align-items:center}
-.result-foot{justify-content:space-between;gap:1rem;margin:.72rem .1rem 0;font-size:.875rem;color:var(--muted)}
+.result-foot{justify-content:space-between;gap:1rem;padding:.9rem var(--pad);font-size:.875rem;color:var(--muted)}
 .rank-key{gap:.4rem;white-space:nowrap}
 .search{margin-left:auto;gap:9px;width:12.2rem;color:var(--muted);padding:.4rem .8rem;background:#f5f6f9;border-radius:8px}
 .search input{border:0;background:none;outline:none;min-width:0;width:100%;font-size:.93rem;color:var(--ink)}
@@ -255,18 +259,24 @@ figcaption strong{font-weight:700;color:var(--ink)}
 #comparison .player{border-radius:8px}
 #comparison label{padding:0}
 #comparison #baseline,#comparison #speed{flex:none}
-@media(min-width:1061px){
+@media(min-width:901px){
   .gallery-top h2{min-width:7.9em}
+  /* Keep the two dataset selectors aligned despite the results card inset. */
+  #results{--pad:1rem}
+  #results .gallery-top{column-gap:calc(2.4rem - var(--pad) - 1px)}
 }
 @media(max-width:1060px){
   :root{--inset:4vw}
-  .gallery-top{gap:1.4rem}
   .dataset-tabs{gap:1rem}
   .search{width:11.5rem}
 }
 @media(max-width:999px){
   .system{width:100%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scroll-padding-inline:var(--inset);padding:1rem var(--inset) 2rem;margin-block:2rem -1rem;grid-template-columns:min(86%,19rem) min(86%,19.5rem) min(90%,32rem);scrollbar-width:thin}
   .system section{scroll-snap-stop:always}
+}
+@media(max-width:960px){
+  .result-metric span:last-child{display:none}
+  .result-metric:after{content:" ↓"}
 }
 @media(max-width:900px) and (orientation:portrait){
   /* Keep the standing pose in view while the scale diagram is one swipe away. */
@@ -312,9 +322,6 @@ figcaption strong{font-weight:700;color:var(--ink)}
   .search input{font-size:1rem}
   .dataset-tabs,#result-sets{gap:0;justify-content:space-between;width:100%;font-size:.89rem}
   .result-metric{font-size:.875rem}
-  .result-metric span:last-child{display:none}
-  .result-metric:after{content:" ↓"}
-  .score-scroll{margin-top:.8rem}
   .score-scroll table,.score-scroll thead th{font-size:.875rem}
   .score-scroll th:first-child{padding-inline:.68rem;width:auto}
   .score-scroll .ours th span{display:none}
@@ -370,6 +377,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
 }
 @media(max-width:360px){.gallery-meta .legend,.gallery-meta .ramp{font-size:.77rem}}
 @media(max-width:340px){
+  #results{--pad:.55rem}
   .dataset-tabs button{font-size:.875rem;letter-spacing:-.025em}
   #collections button span{font-size:.75rem}
   .dataset-tabs svg{width:1.18em;height:1.18em}
