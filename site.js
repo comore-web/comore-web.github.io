@@ -373,13 +373,12 @@
   pauseButton.hidden=true;
   for(const v of order){
     const el=document.createElement('article');
-    const meta=v.seq?'Real · '+v.seq+' / '+format(v.start):v.group;
     el.dataset.id=v.id;
     el.innerHTML='<button class="play-row" type="button"><strong></strong><small></small></button><div class="strip"><div class="methods"></div></div>';
     const title=el.querySelector('.play-row');
     title.setAttribute('aria-haspopup','dialog');
     title.querySelector('strong').textContent=v.name;
-    title.querySelector('small').textContent=meta+' · '+format(Math.round(v.duration));
+    title.querySelector('small').textContent=PREVIEW.posters[v.id].label ?? v.group+' · '+format(Math.round(v.duration));
     title.onclick=()=>choose(v);
     const row=el.querySelector('.methods');
     if(v.seq){

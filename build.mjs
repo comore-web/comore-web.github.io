@@ -63,13 +63,16 @@ const links = library.programs.map(clip=>{
   const preview=posters[clip.id];
   assert(preview,clip.id);
   if(clip.group==='Real'){
+    const seconds=Math.round(clip.duration);
+    const mm=String(Math.floor(seconds/60)).padStart(2,'0');
+    const ss=String(seconds%60).padStart(2,'0');
+    preview.label='Real · '+clip.seq+' | '+mm+':'+ss;
     const base='assets/eyes/'+clip.id;
     preview.mini=versioned(base+'-mini.webp');
     const count=Math.ceil(Math.round(clip.duration*30)/(pageSize*2));
     preview.eyes=Array.from({length:count},(_,i)=>versioned(base+(i?'-'+i:'')+'.webp'));
   }
-  const meta = clip.seq ? 'Sequence '+clip.seq+' · '+Math.floor(clip.start/60)+':'+String(Math.floor(clip.start%60)).padStart(2,'0') : clip.group;
-  return '        <a href="'+escape(clip.src)+'">'+escape(clip.name)+' <small>'+escape(meta)+'</small></a>';
+  return '        <a href="'+escape(clip.src)+'">'+escape(clip.name)+' <small>'+escape(preview.label ?? clip.group)+'</small></a>';
 });
 assert.equal(links.length,51);
 assert(existsSync('assets/activities.webp'));
