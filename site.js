@@ -19,15 +19,17 @@
     const s=Math.max(0,Math.floor(value || 0));
     return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
   };
-  function makeTabs(container, callback) {
+  function makeTabs(container, callback, showCounts=false) {
     for (const [key,label] of Object.entries(groups)) {
       const button = document.createElement('button');
       button.type='button'; button.textContent=label;
       button.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true"><use href="#collection-${key}"/></svg>`);
       button.dataset.key=key;
-      const n=document.createElement('span');
-      n.textContent=collection(key).length;
-      button.append(n);
+      if(showCounts){
+        const n=document.createElement('span');
+        n.textContent=collection(key).length;
+        button.append(n);
+      }
       button.onclick=()=>callback(key);
       container.append(button);
     }
@@ -35,6 +37,12 @@
   function activate(container,key) {
     for (const b of container.children) b.setAttribute('aria-pressed',String(b.dataset.key===key));
   }
+  const resultSets=$('#result-sets');
+  makeTabs(resultSets,key=>{
+    activate(resultSets,key);
+    for(const panel of document.querySelectorAll('.result-panel')) panel.hidden=panel.dataset.key!==key;
+  });
+  activate(resultSets,'Real');
   const baselines = {
     Real: ['GAIP','DynaIP','EgoAllo','ProbIP6','TIP','DragPoser'],
     BEAT2: ['TransPose','ProbIP4','FIP','DynaIP','DragPoser','ProbIP6'],
@@ -443,7 +451,7 @@
     $('#empty').hidden=found>0;
     if(backToStart) $('#explorer').scrollIntoView({behavior:'instant',block:'start'});
   }
-  makeTabs($('#collections'),key=>{search.value=''; updateList(key);});
+  makeTabs($('#collections'),key=>{search.value=''; updateList(key);},true);
   search.oninput=()=>updateList();
   $('#clear-search').onclick=()=>{search.value='';updateList();search.focus();};
   updateList();

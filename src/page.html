@@ -12,7 +12,9 @@
 {{STYLE}}
   </style>
   <noscript><style>
-    .gallery-meta,.search{display:none}
+    .gallery-meta,.search,#result-sets{display:none}
+    .result-panel[hidden]{display:block!important}
+    .result-panel caption{position:static;width:auto;height:auto;margin:.65rem;text-align:left;font-weight:600;clip-path:none}
   </style></noscript>
 </head>
 <body>
@@ -132,11 +134,19 @@
         </button>
       </section>
     </div>
+    <section class="wrap" id="results" aria-labelledby="results-title">
+      <div class="gallery-top">
+        <h2 id="results-title">Evaluation results</h2>
+        <div id="result-sets" class="dataset-tabs" role="group" aria-label="Results by dataset"></div>
+        <span class="result-metric"><span class="metric-frame">World-frame </span>MPJPE (mm) <span>· Lower is better</span></span>
+      </div>
+{{RESULTS}}
+    </section>
     <section class="wrap band" id="explorer" aria-labelledby="gallery-title">
       <div class="tools">
       <div class="gallery-top">
         <h2 id="gallery-title">Motion gallery</h2>
-        <div id="collections" class="tabs" role="group" aria-label="Filter motions by collection"></div>
+        <div id="collections" class="dataset-tabs" role="group" aria-label="Filter motions by collection"></div>
         <label class="search"><svg><use href="#icon-search"/></svg><input type="search" id="search" placeholder="Search" aria-label="Search motions"></label>
       </div>
       <div class="gallery-meta">
