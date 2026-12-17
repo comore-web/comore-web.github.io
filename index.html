@@ -101,6 +101,8 @@ dialog select{min-width:0;flex:1}
 h1{font:680 clamp(2rem,3.25vw,3.25rem)/1.14 Inter,Arial,sans-serif;letter-spacing:-.045em}
 h1 span{color:var(--blue)}
 .authors{gap:1.6rem;justify-content:center;margin:1.2rem 0 .25rem;font-size:1.2rem;letter-spacing:-.02em;font-weight:500}
+.authors a{color:var(--blue);text-underline-offset:.16em}
+.authors a:is(:hover,:focus-visible){text-decoration:underline}
 sup{font-size:.63em;vertical-align:super;line-height:0;color:var(--muted)}
 .author-note{font-size:.875rem;color:var(--muted)}
 .authors sup,.author-note sup{font-size:.8em;color:var(--blue);font-weight:600}
@@ -429,7 +431,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
   <main>
     <header class="wrap intro" id="home">
       <h1><span>CoMoRe:</span> Structure‑Preserving Fusion for <br>Sparse‑Sensor Whole‑Body Motion Reconstruction</h1>
-      <p class="authors"><span>Junjie Zhang</span> <span>Liyun Li</span> <span>Xuanyi Li<sup>*</sup></span></p>
+      <p class="authors"><span><a href="https://github.com/Zjj587" target="_blank" rel="noopener noreferrer" title="Junjie Zhang on GitHub">Junjie Zhang</a></span> <span>Liyun Li</span> <span>Xuanyi Li<sup>*</sup></span></p>
       <p class="author-note"><sup>*</sup> Corresponding Author &amp; Project Lead</p>
       <p class="affiliations"><img src="assets/engineai.png" width="275" height="54" alt="EngineAI"></p>
       <nav aria-label="Project resources">
