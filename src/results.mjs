@@ -50,7 +50,10 @@ ${body.join('\n')}
             </tbody>
           </table>
         </div>
-        <p class="result-foot">${note} Bold marks the lowest error in each column.</p>
+        <div class="result-foot">
+          <p>${note}</p>
+          <div class="rank-key" role="group" aria-label="Rank within each column">${ranks.map((r,i)=>'<span class="rank-'+(i+1)+'">'+r+'</span>').join('')}</div>
+        </div>
       </div>`;
   }).join('\n');
 }
