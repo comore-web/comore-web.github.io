@@ -77,6 +77,7 @@ const links = library.programs.map(clip=>{
   return '        <a href="'+escape(clip.src)+'">'+escape(clip.name)+' <small>'+escape(preview.label ?? clip.group)+'</small></a>';
 });
 assert.equal(links.length,51);
+assert(existsSync('assets/engineai.png'));
 assert(existsSync('assets/activities.webp'));
 assert(existsSync('assets/wearable_setup.png'));
 assert(existsSync('assets/marker_length_estimation.webp'));

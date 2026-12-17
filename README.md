@@ -2,7 +2,9 @@
 
 **Structure-Preserving Fusion for Sparse-Sensor Whole-Body Motion Reconstruction**
 
-Junjie Zhang · Liyun Li · Xuanyi Li
+Junjie Zhang · Liyun Li · Xuanyi Li — [EngineAI](https://en.engineai.com.cn/about-us)
+
+The shared affiliation uses the [EngineAI wordmark](https://en.engineai.com.cn/static/home/images/logofiamfz1-1.png), served locally as `assets/engineai.png`.
 
 Static project page. Open [index.html](index.html) locally or serve this folder with a static HTTP server. GitHub Pages serves a prebuilt HTML file without server-side code or third-party analytics. The site uses relative paths throughout. Keep the capitalization of the media paths unchanged.
 

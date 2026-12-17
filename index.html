@@ -102,7 +102,7 @@ h1{font:680 clamp(2rem,3.25vw,3.25rem)/1.14 Inter,Arial,sans-serif;letter-spacin
 h1 span{color:var(--blue)}
 .authors{gap:1.6rem;justify-content:center;margin:1.2rem 0 .25rem;font-size:1.2rem;letter-spacing:-.02em;font-weight:500}
 sup{font-size:.63em;vertical-align:super;line-height:0;color:var(--muted)}
-.affiliations{color:var(--muted)}
+.affiliations img{display:block;width:clamp(118px,10vw,138px);height:auto;margin:.75rem auto 0}
 nav{gap:.65rem;justify-content:center;flex-wrap:wrap;margin-top:1.35rem;font-size:.94rem;font-weight:550}
 .btn{min-height:42px;gap:.5rem;padding:0 1.12rem;border-radius:24px;background:var(--ink);color:white}
 .btn:disabled{cursor:default;background:#ededef;color:#62646b;opacity:1;-webkit-text-fill-color:currentColor}
@@ -179,6 +179,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
 .gallery-top{gap:2.4rem;border-bottom:1px solid var(--line);padding-bottom:.85rem}
 .gallery-top h2,#citation h2{font:650 clamp(1.5rem,2vw,2rem)/1.2 Inter,Arial,sans-serif;letter-spacing:-.045em}
 .card-head h2,#diagram-title,.gallery-top h2{color:#5578f1;font-weight:600}
+.card-head h2,.gallery-top h2{opacity:.92}
 .dataset-tabs{display:flex;align-items:center;gap:1.4rem;font-size:.9375rem}
 .dataset-tabs button{display:flex;align-items:center;justify-content:center;padding:.4rem 0;position:relative;font-weight:500;white-space:nowrap;color:#4c5a72}
 .dataset-tabs svg{width:1.38em;height:1.38em;margin-right:.42em}
@@ -304,7 +305,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
   .intro{padding:28px 0 24px}
   h1{font-size:clamp(1.35rem,5.7vw,2.05rem);line-height:1.2}
   .authors{font-size:1rem;gap:1rem;margin-top:1rem}
-  .affiliations{font-size:.9rem}
+  .affiliations img{margin-top:.55rem}
   nav{gap:.5rem;font-size:.875rem;margin-top:1rem}
   .btn{padding:0 .85rem;min-height:39px}
   .demos{display:flex;flex-direction:column;gap:3px}
@@ -426,8 +427,8 @@ figcaption strong{font-weight:700;color:var(--ink)}
   <main>
     <header class="wrap intro" id="home">
       <h1><span>CoMoRe:</span> Structure‑Preserving Fusion for <br>Sparse‑Sensor Whole‑Body Motion Reconstruction</h1>
-      <p class="authors"><span>Junjie Zhang<sup>1</sup></span> <span>Liyun Li<sup>2</sup></span> <span>Xuanyi Li<sup>2</sup></span></p>
-      <p class="affiliations"><sup>1</sup> Chongqing University &emsp; <sup>2</sup> EngineAI</p>
+      <p class="authors"><span>Junjie Zhang</span> <span>Liyun Li</span> <span>Xuanyi Li</span></p>
+      <p class="affiliations"><img src="assets/engineai.png" width="275" height="54" alt="EngineAI"></p>
       <nav aria-label="Project resources">
         <button class="btn" type="button" disabled><svg aria-hidden="true"><use href="#arxiv"/></svg>arXiv</button>
         <button class="btn" type="button" disabled><svg aria-hidden="true"><use href="#youtube"/></svg>YouTube</button>
