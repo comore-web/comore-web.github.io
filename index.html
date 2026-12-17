@@ -117,13 +117,14 @@ figcaption strong{font-weight:700;color:var(--ink)}
 .system{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr) minmax(0,1.71fr);gap:clamp(.8rem,1.4vw,1.25rem);margin-top:clamp(2.75rem,4vw,3.5rem)}
 .system section,#results{
   --pad:clamp(.75rem,1.2vw,1rem);
-  border:1px solid transparent;border-radius:16px;
+  border-radius:16px;
+}
+.system section{
+  border:1px solid transparent;
   background:linear-gradient(white,white) padding-box,
     linear-gradient(125deg,#5fcaf6,#839aff 19%,#d5e4ff 39%,#b59afa 63%,#83b4ff 78%,#52ceed) border-box;
   background-size:100% 100%,145% 145%;background-repeat:no-repeat;
   box-shadow:-6px 9px 24px -13px #42aff95c,7px 10px 24px -13px #8964ed57,0 2px 5px #24499608;
-}
-.system section{
   position:relative;display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr);
   padding:0 var(--pad);
   perspective:1100px;scroll-snap-align:start;transition:background-position .45s,box-shadow .25s;
@@ -172,14 +173,17 @@ figcaption strong{font-weight:700;color:var(--ink)}
 #citation{padding-bottom:clamp(2rem,5vw,5rem)}
 #citation pre{margin:1rem 0 0;background:#f5f7fa;color:#24334c;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:9px;padding:clamp(.9rem,2vw,1.5rem);font:.94rem/1.7 ui-monospace,Consolas,monospace}
 #bibtex{font:inherit}
-#results{margin-top:clamp(3rem,4.5vw,4rem)}
+#results{
+  margin-top:clamp(3rem,4.5vw,4rem);
+  border:1px solid var(--line);background:white;box-shadow:0 3px 12px #111b320d;
+}
 #results .gallery-top{padding:1rem var(--pad) .85rem}
 #explorer{padding-top:clamp(3.25rem,5.4vw,4.75rem);padding-bottom:48px}
 .gallery-top,.gallery-meta,.legend,.legend span,.search{display:flex;align-items:center}
 .gallery-top{gap:2.4rem;border-bottom:1px solid var(--line);padding-bottom:.85rem}
 .gallery-top h2,#citation h2{font:650 clamp(1.5rem,2vw,2rem)/1.2 Inter,Arial,sans-serif;letter-spacing:-.045em}
 .card-head h2,#diagram-title,.gallery-top h2{color:#5578f1;font-weight:600}
-.card-head h2,.gallery-top h2{opacity:.92}
+.card-head h2,.gallery-top h2{opacity:.85}
 .dataset-tabs{display:flex;align-items:center;gap:1.4rem;font-size:.9375rem}
 .dataset-tabs button{display:flex;align-items:center;justify-content:center;padding:.4rem 0;position:relative;font-weight:500;white-space:nowrap;color:#4c5a72}
 .dataset-tabs svg{width:1.38em;height:1.38em;margin-right:.42em}
