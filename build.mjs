@@ -95,6 +95,8 @@ const embedded = {
   PREVIEW:{parents, posters, stride, first, pageSize}
 };
 const slots = {
+  ICON_PNG:versioned('assets/favicon-32.png'),
+  ICON_SVG:versioned('assets/mark.svg'),
   FLOW:flow,
   RESULTS:results(library,escape),
   STYLE:read('style.css')+'\n.lens{background-image:url(data:image/webp;base64,'+

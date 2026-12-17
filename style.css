@@ -89,9 +89,9 @@ dialog select{min-width:0;flex:1}
 .intro{text-align:center;padding-block:clamp(34px,3.3vw,60px) 30px}
 h1{font:680 clamp(2rem,3.25vw,3.25rem)/1.14 Inter,Arial,sans-serif;letter-spacing:-.045em}
 h1 span{color:var(--blue)}
-.authors{flex-wrap:wrap;gap:.2rem 1.6rem;justify-content:center;margin:1.2rem 0 .25rem;font-size:1.2rem;letter-spacing:-.02em;font-weight:500}
-.authors a{color:var(--blue);text-underline-offset:.16em}
-.authors a:is(:hover,:focus-visible){text-decoration:underline}
+.authors{flex-wrap:wrap;gap:.2rem 1.6rem;justify-content:center;margin:1.2rem 0 .25rem;font-size:1.2rem;letter-spacing:-.02em;font-weight:500;color:#000}
+.authors a{cursor:pointer;text-underline-offset:.16em}
+.authors a:is(:hover,:focus-visible){color:var(--blue);text-decoration:underline}
 sup{font-size:.63em;vertical-align:super;line-height:0;color:var(--muted)}
 .author-note{font-size:.875rem;color:var(--muted)}
 .authors sup,.author-note sup{font-size:.8em;color:var(--blue);font-weight:600}
