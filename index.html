@@ -179,7 +179,9 @@ figcaption strong{font-weight:700;color:var(--ink)}
 #citation{padding-bottom:clamp(2rem,5vw,5rem)}
 #citation pre{margin:1rem 0 0;background:#f5f7fa;color:#24334c;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:9px;padding:clamp(.9rem,2vw,1.5rem);font:.94rem/1.7 ui-monospace,Consolas,monospace}
 #bibtex{font:inherit}
-.citation-logo{display:block;width:clamp(9rem,14vw,12rem);max-width:100%;height:auto;margin:clamp(2rem,3.25vw,3rem) auto 0}
+.citation-brand{width:min(33em,100%);margin:clamp(2.5rem,5vw,4rem) auto 0;text-align:center;color:var(--muted);font-size:clamp(.875rem,1.1vw,1rem);font-weight:500;line-height:1.3;letter-spacing:.015em;text-wrap:balance}
+.citation-logo{display:block;width:100%;height:auto;margin-bottom:3.72%}
+.citation-brand strong{color:var(--blue);font-weight:700}
 #results{
   margin-top:clamp(3rem,4.5vw,4rem);
   border:1px solid var(--line);background:white;box-shadow:0 3px 12px #111b320d;
@@ -842,7 +844,10 @@ figcaption strong{font-weight:700;color:var(--ink)}
   year   = {2026},
   url    = {https://comore-web.github.io/}
 }</code></pre>
-      <img class="citation-logo" src="assets/CoMoRe-horizontal.svg?v=dc06a5ca09f2" width="551" height="104" alt="CoMoRe">
+      <div class="citation-brand">
+        <img class="citation-logo" src="assets/CoMoRe-horizontal.svg?v=dc06a5ca09f2" width="551" height="104" alt="CoMoRe">
+        <p><strong>Co</strong>mplementary <strong>Mo</strong>tion <strong>Re</strong>construction</p>
+      </div>
     </section>
   </main>
   <dialog id="diagram-view" aria-labelledby="diagram-title">
