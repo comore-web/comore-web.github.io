@@ -95,7 +95,7 @@ h1 span{color:var(--blue)}
 sup{font-size:.63em;vertical-align:super;line-height:0;color:var(--muted)}
 .author-note{font-size:.875rem;color:var(--muted)}
 .authors sup,.author-note sup{font-size:.8em;color:var(--blue);font-weight:600}
-.affiliations img{display:block;width:clamp(200px,19vw,248px);max-width:100%;height:auto;margin:.85rem auto 0}
+.affiliations img{display:block;width:clamp(188px,18vw,232px);max-width:100%;height:auto;margin:.85rem auto 0}
 nav{gap:.65rem;justify-content:center;flex-wrap:wrap;margin-top:1.35rem;font-size:.94rem;font-weight:550}
 .btn{min-height:42px;gap:.5rem;padding:0 1.12rem;border-radius:24px;background:var(--ink);color:white}
 .btn:disabled{cursor:default;background:#ededef;color:#62646b;opacity:1;-webkit-text-fill-color:currentColor}
@@ -176,7 +176,8 @@ figcaption strong{font-weight:700;color:var(--ink)}
 .gallery-top,.gallery-meta,.legend,.legend span,.search{display:flex;align-items:center}
 .gallery-top{gap:2.4rem;border-bottom:1px solid var(--line);padding-bottom:.85rem}
 .gallery-top h2,#citation h2{font:650 clamp(1.5rem,2vw,2rem)/1.2 Inter,Arial,sans-serif;letter-spacing:-.045em}
-.card-head h2,#diagram-title,.gallery-top h2{color:#656464;font-weight:600}
+.card-head h2,.gallery-top h2{color:#cd5517;font-weight:600}
+#diagram-title{color:#656464;font-weight:600}
 .dataset-tabs{display:flex;align-items:center;gap:1.4rem;font-size:.9375rem}
 .dataset-tabs button{display:flex;align-items:center;justify-content:center;padding:.4rem 0;position:relative;font-weight:500;white-space:nowrap;color:#4c5a72}
 .dataset-tabs svg{width:1.38em;height:1.38em;margin-right:.42em}
