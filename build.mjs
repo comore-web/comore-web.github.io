@@ -97,6 +97,8 @@ const embedded = {
 const slots = {
   ICON_PNG:versioned('assets/favicon-32.png'),
   ICON_SVG:versioned('assets/mark.svg'),
+  PROJECT_SYMBOL:versioned('assets/CoMoRe-symbol.svg'),
+  PROJECT_LOGO:versioned('assets/CoMoRe-horizontal.svg'),
   FLOW:flow,
   RESULTS:results(library,escape),
   STYLE:read('style.css')+'\n.lens{background-image:url(data:image/webp;base64,'+
