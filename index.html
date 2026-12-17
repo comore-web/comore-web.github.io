@@ -102,7 +102,9 @@ h1{font:680 clamp(2rem,3.25vw,3.25rem)/1.14 Inter,Arial,sans-serif;letter-spacin
 h1 span{color:var(--blue)}
 .authors{gap:1.6rem;justify-content:center;margin:1.2rem 0 .25rem;font-size:1.2rem;letter-spacing:-.02em;font-weight:500}
 sup{font-size:.63em;vertical-align:super;line-height:0;color:var(--muted)}
-.affiliations img{display:block;width:clamp(118px,10vw,138px);height:auto;margin:.75rem auto 0}
+.author-note{font-size:.875rem;color:var(--muted)}
+.authors sup,.author-note sup{font-size:.8em;color:var(--blue);font-weight:600}
+.affiliations img{display:block;width:clamp(148px,13vw,176px);height:auto;margin:.85rem auto 0}
 nav{gap:.65rem;justify-content:center;flex-wrap:wrap;margin-top:1.35rem;font-size:.94rem;font-weight:550}
 .btn{min-height:42px;gap:.5rem;padding:0 1.12rem;border-radius:24px;background:var(--ink);color:white}
 .btn:disabled{cursor:default;background:#ededef;color:#62646b;opacity:1;-webkit-text-fill-color:currentColor}
@@ -177,7 +179,8 @@ figcaption strong{font-weight:700;color:var(--ink)}
   margin-top:clamp(3rem,4.5vw,4rem);
   border:1px solid var(--line);background:white;box-shadow:0 3px 12px #111b320d;
 }
-#results .gallery-top{padding:1rem var(--pad) .85rem}
+#results .gallery-top{padding:1rem var(--pad) .85rem;border-bottom:0}
+#result-sets button[aria-pressed=true]:after{bottom:0}
 #explorer{padding-top:clamp(3.25rem,5.4vw,4.75rem);padding-bottom:48px}
 .gallery-top,.gallery-meta,.legend,.legend span,.search{display:flex;align-items:center}
 .gallery-top{gap:2.4rem;border-bottom:1px solid var(--line);padding-bottom:.85rem}
@@ -193,27 +196,18 @@ figcaption strong{font-weight:700;color:var(--ink)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .result-metric{margin-left:auto;color:#40516d;font-size:.94rem;font-weight:530;white-space:nowrap}
 .result-metric span:last-child{color:var(--muted);font-weight:400}
-.score-scroll{position:relative;overflow:auto;scrollbar-width:thin;scrollbar-color:#bbc9eb #f6f8ff}
+.score-scroll{position:relative;overflow:auto;margin-inline:var(--pad);scrollbar-width:thin}
 .score-scroll:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
-.score-scroll table{width:100%;border-spacing:0;text-align:center;font-size:.94rem;line-height:1.3;font-variant-numeric:tabular-nums;color:#354664}
-.score-scroll :is(th,td){padding:.43rem .28rem;white-space:nowrap}
+.score-scroll table{width:100%;border-spacing:0;border-block:2px solid;text-align:center;font-size:.94rem;line-height:1.3;font-variant-numeric:tabular-nums;color:#242424}
+.score-scroll :is(th,td){padding:.57rem .28rem;white-space:nowrap}
 .score-scroll th{font-weight:570}
-.score-scroll th:first-child{position:sticky;left:0;z-index:1;text-align:left;padding-inline:var(--pad);box-shadow:1px 0 #e1e8f5;width:12rem}
-.score-scroll thead th{background:#f3f6fe;color:#40547d;font-size:.9rem;height:3.75rem}
-.score-scroll small{display:block;color:var(--muted);font-size:.8rem;font-weight:430;margin-top:.12rem}
-.score-scroll tbody :is(th,td){background:#fff;border-top:1px solid #edf1f8}
-.score-scroll tbody tr:hover :is(th,td){background:#f7faff}
-.score-scroll tbody .ours :is(th,td){color:#2a4ec4;font-weight:650;background:#eff4ff}
-.score-scroll .ours th{box-shadow:inset 3px 0 #5e81fa,1px 0 #e1e8f5}
+.score-scroll th:first-child{position:sticky;left:0;z-index:1;text-align:left;background:white;padding-inline:.5rem;width:12rem}
+.score-scroll thead th{border-bottom:1px solid;font-size:.9rem;height:3.75rem}
+.score-scroll small{display:block;font-size:.8rem;font-weight:430;margin-top:.12rem}
+.score-scroll sup{color:inherit}
 .score-scroll td{min-width:5.45rem}
-.score-scroll td>span,.rank-key span{display:inline-block;padding:.15rem .45rem;border-radius:6px}
-.score-scroll td>span{min-width:4.6rem}
-.rank-1{color:#086b55;background:#d3f5e8;font-weight:700}
-.rank-2{color:#345bb4;background:#e0eaff;font-weight:600}
-.rank-3{color:#885914;background:#fff0cc;font-weight:550}
-.result-foot,.rank-key{display:flex;align-items:center}
-.result-foot{justify-content:space-between;gap:1rem;padding:.9rem var(--pad);font-size:.875rem;color:var(--muted)}
-.rank-key{gap:.4rem;white-space:nowrap}
+.score-scroll .rank-1{font-weight:750}
+.result-foot{padding:.9rem var(--pad);font-size:.875rem;color:var(--muted)}
 .search{margin-left:auto;gap:9px;width:12.2rem;color:var(--muted);padding:.4rem .8rem;background:#f5f6f9;border-radius:8px}
 .search input{border:0;background:none;outline:none;min-width:0;width:100%;font-size:.93rem;color:var(--ink)}
 .search:focus-within{outline:2px solid var(--blue)}
@@ -331,11 +325,8 @@ figcaption strong{font-weight:700;color:var(--ink)}
   .score-scroll th:first-child{padding-inline:.68rem;width:auto}
   .score-scroll .ours th span{display:none}
   .score-scroll td{min-width:5rem}
-  .score-scroll td>span{min-width:4.1rem}
-  [data-key="Real"] .score-scroll th:first-child{padding-inline:.48rem}
+  [data-key="Real"] .score-scroll th:first-child{padding-inline:0 .3rem}
   [data-key="Real"] .score-scroll :is(td,th:not(:first-child)){padding-inline:.14rem;min-width:0}
-  [data-key="Real"] .score-scroll td>span{padding-inline:.24rem;min-width:0}
-  .result-foot{flex-direction:column-reverse;align-items:flex-start;gap:.5rem}
   .gallery-meta,.legend{gap:.55rem;font-size:.875rem;white-space:nowrap}
   .ramp{font-size:.8rem;gap:.3rem}
   .ramp i{width:16vw}
@@ -431,7 +422,8 @@ figcaption strong{font-weight:700;color:var(--ink)}
   <main>
     <header class="wrap intro" id="home">
       <h1><span>CoMoRe:</span> Structure‑Preserving Fusion for <br>Sparse‑Sensor Whole‑Body Motion Reconstruction</h1>
-      <p class="authors"><span>Junjie Zhang</span> <span>Liyun Li</span> <span>Xuanyi Li</span></p>
+      <p class="authors"><span>Junjie Zhang</span> <span>Liyun Li</span> <span>Xuanyi Li<sup>*</sup></span></p>
+      <p class="author-note"><sup>*</sup> Corresponding Author &amp; Project Lead</p>
       <p class="affiliations"><img src="assets/engineai.png" width="275" height="54" alt="EngineAI"></p>
       <nav aria-label="Project resources">
         <button class="btn" type="button" disabled><svg aria-hidden="true"><use href="#arxiv"/></svg>arXiv</button>
@@ -702,10 +694,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
             </tbody>
           </table>
         </div>
-        <div class="result-foot">
-          <p>All methods were fine-tuned on real data. <sup>†</sup> EgoAllo uses head tracking only.</p>
-          <div class="rank-key" aria-label="Rank within each column"><span class="rank-1">1st</span><span class="rank-2">2nd</span><span class="rank-3">3rd</span></div>
-        </div>
+        <p class="result-foot">All methods were fine-tuned on real data. <sup>†</sup> EgoAllo uses head tracking only. Bold marks the lowest error in each column.</p>
       </div>
       <div class="result-panel" data-key="BEAT2" hidden>
         <div class="score-scroll" role="region" tabindex="0" aria-label="BEAT2 gestures results">
@@ -723,10 +712,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
             </tbody>
           </table>
         </div>
-        <div class="result-foot">
-          <p>Virtual sensors with ideal head tracking. Baselines use official pretrained weights; CoMoRe was fine-tuned on real data.</p>
-          <div class="rank-key" aria-label="Rank within each column"><span class="rank-1">1st</span><span class="rank-2">2nd</span><span class="rank-3">3rd</span></div>
-        </div>
+        <p class="result-foot">Virtual sensors with ideal head tracking. Baselines use official pretrained weights; CoMoRe was fine-tuned on real data. Bold marks the lowest error in each column.</p>
       </div>
       <div class="result-panel" data-key="AMASS" hidden>
         <div class="score-scroll" role="region" tabindex="0" aria-label="AMASS motions results">
@@ -744,10 +730,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
             </tbody>
           </table>
         </div>
-        <div class="result-foot">
-          <p>Virtual sensors with ideal head tracking. Baselines use official pretrained weights; CoMoRe was fine-tuned on real data.</p>
-          <div class="rank-key" aria-label="Rank within each column"><span class="rank-1">1st</span><span class="rank-2">2nd</span><span class="rank-3">3rd</span></div>
-        </div>
+        <p class="result-foot">Virtual sensors with ideal head tracking. Baselines use official pretrained weights; CoMoRe was fine-tuned on real data. Bold marks the lowest error in each column.</p>
       </div>
     </section>
     <section class="wrap band" id="explorer" aria-labelledby="gallery-title">
