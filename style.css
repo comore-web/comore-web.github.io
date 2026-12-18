@@ -96,7 +96,9 @@ h1 img{width:.96em;height:.96em;vertical-align:-.115em;margin-right:.18em}
 sup{font-size:.63em;vertical-align:super;line-height:0;color:var(--muted)}
 .author-note{font-size:.875rem;color:var(--muted)}
 .authors sup,.author-note sup{font-size:.8em;color:var(--blue);font-weight:600}
-.affiliations img{display:block;width:clamp(188px,18vw,232px);max-width:100%;height:auto;margin:.85rem auto 0}
+.affiliations{display:block;width:clamp(188px,18vw,232px);max-width:100%;margin:.85rem auto 0}
+.affiliations img{display:block;width:100%;height:auto}
+.affiliations:hover{opacity:.82}
 nav{gap:.65rem;justify-content:center;flex-wrap:wrap;margin-top:1.35rem;font-size:.94rem;font-weight:550}
 .btn{min-height:42px;gap:.5rem;padding:0 1.12rem;border-radius:24px;background:var(--ink);color:white}
 .btn:disabled{cursor:default;background:#ededef;color:#62646b;opacity:1;-webkit-text-fill-color:currentColor}
@@ -303,7 +305,7 @@ figcaption strong{font-weight:700;color:var(--ink)}
   .intro{padding:28px 0 24px}
   h1{font-size:clamp(1.125rem,5.7vw,2.05rem);line-height:1.2}
   .authors{font-size:1rem;column-gap:1rem;margin-top:1rem}
-  .affiliations img{margin-top:.55rem}
+  .affiliations{margin-top:.55rem}
   nav{gap:.5rem;font-size:.875rem;margin-top:1rem}
   .btn{padding:0 .85rem;min-height:39px}
   .demos{display:flex;flex-direction:column;gap:3px}
